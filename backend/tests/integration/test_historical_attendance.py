@@ -159,3 +159,76 @@ def test_saved_revision_preserves_live_snapshot_search_and_gradebook(
         played["session_id"]: ("Played", 0, 1),
         missed["session_id"]: ("Absent", None, None),
     }
+
+
+def test_collaborator_credit_matches_history_roster_report_and_exports(
+    approval_class, monkeypatch
+) -> None:
+    course = approval_class
+    monkeypatch.setattr(live, "IDLE_TIMEOUT_SECONDS", 15)
+    quiz = course.approve_quiz("owner", {
+        "title": "Group presentation",
+        "questions": [question("Ready?")],
+    })
+    membership = f"{course.path}/quizzes/{quiz['quiz_id']}/collaborators"
+    editor = course.accounts["editor"].account_id
+    report_path = f"{course.path}/students/{editor}"
+    history_path = f"{course.path}/sessions"
+
+    def share(name):
+        course.request(
+            "owner", "POST", membership, json={"email": f"{name}@test.invalid"}, status=201
+        )
+
+    def complete(player):
+        session = create_session(course, "organizer", quiz)
+        complete_one_question(course, session, player, correct=False)
+        return session["session_id"]
+
+    share("editor")
+    hosted = complete("member")
+    course.request("owner", "DELETE", f"{membership}/{editor}", status=204)
+    absent = complete("member")
+    share("editor")
+    played = complete("editor")
+
+    history = course.request("editor", "GET", history_path).json()["items"]
+    assert {
+        row["session_id"]: (row["attendance_status"], row["is_host"], row["my_score"])
+        for row in history
+    } == {
+        hosted: ("HOSTED", False, None),
+        absent: ("ABSENT", False, None),
+        played: ("PLAYED", False, 0),
+    }
+    course.request(
+        "editor", "GET", f"{history_path}/{hosted}/results", status=403
+    )
+
+    report = course.request("organizer", "GET", f"{report_path}/results").json()
+    assert (report["session_count"], report["attendance_session_count"], report["attendance_rate"]) == (
+        1, 2, 0.5,
+    )
+    assert {
+        row["session_id"]: (row["attendance_status"], row["points"])
+        for row in report["sessions"]
+    } == {hosted: ("HOSTED", None), absent: ("ABSENT", None), played: ("PLAYED", 0)}
+
+    roster = course.request("organizer", "GET", f"{course.path}/students").json()["items"]
+    student = next(row for row in roster if row["account_id"] == editor)
+    assert student["attendance_rate"] == 0.5
+    assert student["recent_attendance_statuses"] == ["PLAYED", "ABSENT", "HOSTED"]
+    assert student["recent_scores"] == [0, None, None]
+
+    grades = course.request("organizer", "GET", f"{course.path}/grades/export.csv")
+    entries = csv.reader(StringIO(grades.content.decode("utf-8-sig")))
+    exported = next(row for row in entries if row[1] == "editor@test.invalid")
+    assert exported[2:7] == ["Hosted", "", "0", "1", "50.0"]
+
+    xlsx = course.request("organizer", "GET", f"{report_path}/export.xlsx")
+    workbook = load_workbook(BytesIO(xlsx.content))
+    headers, *rows = workbook["Sessions"].values
+    exported_statuses = {
+        row[headers.index("Session ID")]: row[headers.index("Attendance")] for row in rows
+    }
+    assert exported_statuses == {hosted: "Hosted", absent: "Absent", played: "Played"}
