@@ -677,6 +677,8 @@ What the caller can restore, newest first: `classes` (classes they organize), `q
 ### Class reports
 Built from the class's `COMPLETED` sessions only; open sessions never count. Scores are each player's `result.total_score`.
 
+For attendance, `HOSTED` applies to the session host and to quiz collaborators at completion who have no stored player result. A collaborator with a result counts as `PLAYED`, even at zero points. Hosted credit is excluded from eligible attendance sessions and leaves session report permissions unchanged.
+
 - `GET /classes/{class_id}/dashboard`: for any member. It returns:
   - `student_count` and `completed_session_count`;
   - `class_average` and `attendance_rate`, which are organizers only and null for members;
@@ -689,6 +691,7 @@ Built from the class's `COMPLETED` sessions only; open sessions never count. Sco
   `is_global_admin` was removed in V3: Admin status never grants access to a class.
 - `GET /classes/{class_id}/sessions`: for any member. It takes `page`, `page_size` (1–100), `sort=started_at|participant_count|average_score`, `order`, and optional `q` (at most 200 characters; longer values return `422`). The server trims leading and trailing whitespace from `q`, then matches a case-insensitive substring of `quiz_title` across all completed sessions in this class before sorting and pagination. Missing, empty, or whitespace-only `q` returns the original full list. `total_items` and `total_pages` count matching sessions. Each item has:
   - `session_id, quiz_id, quiz_title, status, host_name, is_host, started_at, ended_at, participant_count`;
+  - `attendance_status`, the caller's `HOSTED`, `PLAYED`, or `ABSENT` status. `is_host` identifies the account that ran the session;
   - `average_score` and `top_score`, which are organizers only;
   - `my_score` and `my_rank`, the caller's own result or null.
 
@@ -696,7 +699,7 @@ Built from the class's `COMPLETED` sessions only; open sessions never count. Sco
 - `GET /classes/{class_id}/presented-quizzes`: for any member. (It was `/quizzes` before V3; that address now lists the class's own quizzes.) Completed sessions grouped by quiz, with `presented_at, session_count, participant_count` and `average_score` (organizers only). It takes `sort=presented_at|title|participant_count`.
 - `GET /classes/{class_id}/students`: organizers only (`403 not_class_organizer`). Active `MEMBER`s, with:
   - `session_count, average_score, total_points`, based on stored participant results from sessions the student did not host;
-  - `attendance_rate` (0–1), excluding completed sessions the student hosted from the denominator, or null when all they did was host;
+  - `attendance_rate` (0–1), excluding sessions with Hosted credit from the denominator, or null when there are no eligible sessions;
   - `recent_scores` (null when there is no participant score) and `recent_attendance_statuses` (`HOSTED`, `PLAYED`, or `ABSENT`), aligned across up to five completed sessions, newest first.
 
   It takes `sort=name|average_score|session_count`.
@@ -721,7 +724,7 @@ Organizers and Admins see everyone. Members see only their own rows, and class-w
 - `GET /classes/{class_id}/students/{account_id}/results`: one student's history in the class. Only active faculty organizers can open or export student reports. Members receive `403 not_class_organizer`, including for their own report. It returns:
   - `view`: `organizer`;
   - `display_name`, `email` (organizers only), `role` and `status`. Removed and departed students keep their history;
-  - `class_session_count` (all completed sessions), `session_count` (sessions played), `attendance_session_count` (completed sessions excluding ones this student hosted), `attendance_rate` (null when the denominator is zero), `total_points`, `average_score`, `correct_count` and `incorrect_count`;
+  - `class_session_count` (all completed sessions), `session_count` (sessions played), `attendance_session_count` (completed sessions excluding those with Hosted credit), `attendance_rate` (null when the denominator is zero), `total_points`, `average_score`, `correct_count` and `incorrect_count`;
   - `class_average`, organizers only, using the same formula as the dashboard;
   - `sessions`: every completed class session, newest first, with `attendance_status` (`HOSTED`, `PLAYED`, or `ABSENT`), plus `played, points, rank, question_count, correct, incorrect`. `PLAYED` requires a stored result, including a zero-point result. Hosted sessions have no player score, rank, or answer counts and are excluded from the student's score totals. Unanswered questions count as incorrect for players.
   - Errors: `404 student_not_found` (never in this class).
@@ -741,7 +744,7 @@ Each export is built from the matching report above, so the workbook shows the s
 ### `GET /classes/{class_id}/grades/export.csv` → `200 text/csv`
 Organizers only. Returns `{class-name}-grades.csv`, a gradebook (UTF-8 with BOM, `no-store`):
 - one row per student, sorted by name;
-- one column per completed session, oldest first (`Quiz title (YYYY-MM-DD)`), where `Hosted` marks the student's own presentation, a number is their score, and an empty cell means absent;
+- one column per completed session, oldest first (`Quiz title (YYYY-MM-DD)`), where `Hosted` marks hosting credit, a number is the player's score, and an empty cell means absent;
 - then `Sessions played, Attendance %, Average points, Total points`.
 
 Cells get the same formula escaping as the session export.
