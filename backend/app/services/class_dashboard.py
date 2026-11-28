@@ -39,6 +39,7 @@ from app.schemas.class_dashboard import (
 from app.schemas.quiz import ClassQuizSort
 from app.services.quizzes import list_class_quizzes as list_my_class_quizzes
 from app.services.class_approvals import approval_counts
+from app.services.class_attendance import collaborator_credits
 from app.services.class_roster import count_join_requests
 from app.services.class_authorization import (
     ClassAccess,
@@ -299,7 +300,7 @@ def _attendance_status(*, hosted: bool, played: bool) -> AttendanceStatus:
 def _class_scores(
     db: Session, class_id: int
 ) -> tuple[list[int], dict[int, dict[int, int]], dict[int, set[int]]]:
-    """Completed session IDs newest first, scores by player, and sessions by host."""
+    """Completed session IDs newest first, scores by player, and Hosted credit."""
     # One row per (session, player); a session nobody played still appears
     # once with a null account so it counts toward attendance.
     plays = db.execute(
@@ -339,6 +340,9 @@ def _class_scores(
             and row.total_score is not None
         ):
             scores[row.account_id][row.session_id] = row.total_score
+    for session_id, account_id in collaborator_credits(db, class_id):
+        if session_id in session_times and session_id not in scores.get(account_id, {}):
+            hosted[account_id].add(session_id)
     return newest_first, scores, hosted
 
 
