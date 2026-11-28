@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { classPagePath } from "../classes/classPaths";
 
 import { useResource } from "./rest";
@@ -9,9 +9,11 @@ import RequestError from "./RequestError";
 
 export default function EditQuizPage() {
   const { quizId } = useParams();
-  const { state } = useLocation();
-  const returnSubmissionId = state?.returnSubmissionId;
-  const returning = Number.isSafeInteger(returnSubmissionId) && returnSubmissionId > 0;
+  const [searchParams] = useSearchParams();
+  const returnSubmission = searchParams.get("returnSubmission");
+  const returnSubmissionId = Number(returnSubmission);
+  const returning = /^[1-9]\d*$/.test(returnSubmission ?? "") &&
+    Number.isSafeInteger(returnSubmissionId);
 
   const validId = /^[1-9]\d*$/.test(quizId ?? "");
   const resource = useResource(
