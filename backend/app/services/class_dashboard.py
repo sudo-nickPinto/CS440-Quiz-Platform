@@ -172,6 +172,11 @@ def _session_summaries(
     """Summaries newest first, plus the raw rows for quiz-level averages."""
     rows = _session_rows(db, class_id, statuses)
     mine = _my_results(db, account, [row.session_id for row in rows])
+    credited = (
+        collaborator_credits(db, class_id, account_id=account.account_id)
+        if rows and LiveSessionStatus.COMPLETED in statuses
+        else set()
+    )
     organizer = _is_organizer(access)
     summaries = []
     for row in rows:
@@ -187,6 +192,16 @@ def _session_summaries(
                 status=row.status.value,
                 host_name=row.host_name,
                 is_host=is_host,
+                attendance_status=(
+                    _attendance_status(
+                        hosted=is_host or (
+                            my_score is None and (row.session_id, account.account_id) in credited
+                        ),
+                        played=my_score is not None,
+                    )
+                    if row.status == LiveSessionStatus.COMPLETED
+                    else None
+                ),
                 started_at=_utc(row.started_at or row.created_at),
                 ended_at=_utc(row.ended_at),
                 participant_count=int(row.participant_count),
