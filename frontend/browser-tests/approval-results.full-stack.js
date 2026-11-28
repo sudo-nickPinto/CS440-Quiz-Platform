@@ -192,6 +192,9 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   const hosted = await approvedQuiz(course, owner, "Student-hosted round", historicalQuestion);
   const played = await approvedQuiz(course, organizer, "Zero-point round", "Which choice earns a point?");
   const missed = await approvedQuiz(course, organizer, "Missed round", "Which round did the student miss?");
+  await course.rest(organizer, "POST", `${classPath}/quizzes/${played.quiz_id}/collaborators`, {
+    email: accounts[collaborator].email,
+  });
   const student = await newAccountPage(owner);
   const reviewer = await newAccountPage(organizer);
   const coeditor = await newAccountPage(collaborator);
@@ -205,6 +208,16 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   await finishSession({
     host: reviewer, player: coeditor, quiz: missed, prompt: "Which round did the student miss?", answer: "Correct choice",
   });
+
+  await coeditor.goto(`/app${classPath}?view=user&section=Reports`);
+  const creditRow = coeditor.getByRole("row", { name: /Zero-point round/ });
+  await expect(creditRow.getByRole("cell", { name: "Hosted", exact: true })).toBeVisible();
+  await expect(creditRow.getByRole("link")).toHaveCount(0);
+  await button(coeditor, "Cards").click();
+  const creditCard = coeditor.getByRole("article").filter({ hasText: "Zero-point round" });
+  await expect(creditCard.getByText("Hosted", { exact: true })).toBeVisible();
+  await expect(creditCard.getByText("You collaborated on this quiz")).toBeVisible();
+  await expect(creditCard.getByRole("link")).toHaveCount(0);
 
   await student.goto(`${quizPage(hosted)}/edit`);
   await student.getByRole("textbox", { name: "Question 1 text" }).fill(revisedQuestion);
