@@ -1323,10 +1323,6 @@
   text-align: right;
 }
 
-.qp .sr-note {
-  background: var(--paper);
-}
-
 /* Quizzes the student never played: a sand date tile instead of apricot. */
 .qp .cl-table td.cl-date.sr-missed {
   background: var(--sand);
@@ -1408,10 +1404,6 @@
 
   .qp .sr-compare b {
     min-width: 0;
-    font-size: 12px;
-  }
-
-  .qp .sr-note {
     font-size: 12px;
   }
 }

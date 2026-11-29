@@ -421,11 +421,6 @@ function StudentReport({ report, classId, accountId }) {
     <>
       <StudentStats report={report} />
 
-      <p className="cl-section-note sr-note">
-        Attendance leaves out sessions the student hosted. Averages use the
-        sessions they played, and unanswered questions count as missed.
-      </p>
-
       <ReportTable
         caption="Quizzes"
         rememberAs={memory}
