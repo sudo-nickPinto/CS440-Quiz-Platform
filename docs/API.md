@@ -677,7 +677,7 @@ What the caller can restore, newest first: `classes` (classes they organize), `q
 ### Class reports
 Built from the class's `COMPLETED` sessions only; open sessions never count. Scores are each player's `result.total_score`.
 
-For attendance, `HOSTED` applies to the session host and to quiz collaborators at completion who have no stored player result. A collaborator with a result counts as `PLAYED`, even at zero points. Hosted credit is excluded from eligible attendance sessions and leaves session report permissions unchanged.
+For attendance, `HOSTED` applies to the session host, plus the quiz owner and collaborators at completion who sat out. Quiz authors who joined count as `PLAYED` with a stored result, including zero points, or `ABSENT` without one. Hosted credit is excluded from eligible attendance sessions and leaves session report permissions unchanged.
 
 - `GET /classes/{class_id}/dashboard`: for any member. It returns:
   - `student_count` and `completed_session_count`;

@@ -39,7 +39,7 @@ from app.schemas.class_dashboard import (
 from app.schemas.quiz import ClassQuizSort
 from app.services.quizzes import list_class_quizzes as list_my_class_quizzes
 from app.services.class_approvals import approval_counts
-from app.services.class_attendance import collaborator_credits
+from app.services.class_attendance import quiz_author_credits
 from app.services.class_roster import count_join_requests
 from app.services.class_authorization import (
     ClassAccess,
@@ -173,7 +173,7 @@ def _session_summaries(
     rows = _session_rows(db, class_id, statuses)
     mine = _my_results(db, account, [row.session_id for row in rows])
     credited = (
-        collaborator_credits(db, class_id, account_id=account.account_id)
+        quiz_author_credits(db, class_id, account_id=account.account_id)
         if rows and LiveSessionStatus.COMPLETED in statuses
         else set()
     )
@@ -194,9 +194,7 @@ def _session_summaries(
                 is_host=is_host,
                 attendance_status=(
                     _attendance_status(
-                        hosted=is_host or (
-                            my_score is None and (row.session_id, account.account_id) in credited
-                        ),
+                        hosted=is_host or (row.session_id, account.account_id) in credited,
                         played=my_score is not None,
                     )
                     if row.status == LiveSessionStatus.COMPLETED
@@ -355,8 +353,8 @@ def _class_scores(
             and row.total_score is not None
         ):
             scores[row.account_id][row.session_id] = row.total_score
-    for session_id, account_id in collaborator_credits(db, class_id):
-        if session_id in session_times and session_id not in scores.get(account_id, {}):
+    for session_id, account_id in quiz_author_credits(db, class_id):
+        if session_id in session_times:
             hosted[account_id].add(session_id)
     return newest_first, scores, hosted
 

@@ -34,7 +34,7 @@ from app.models.session import (
     SessionQuestionStatus,
 )
 from app.schemas.class_dashboard import AttendanceStatus
-from app.services.class_attendance import collaborator_credits
+from app.services.class_attendance import quiz_author_credits
 from app.services.class_authorization import require_class_content
 from app.services.class_dashboard import (
     _attendance_status,
@@ -259,13 +259,11 @@ def get_class_student_results(
         )
     ).all()
 
-    credited = collaborator_credits(db, class_id, account_id=account_id) if rows else set()
+    credited = quiz_author_credits(db, class_id, account_id=account_id) if rows else set()
     sessions = []
     for row in rows:
         attendance_status = _attendance_status(
-            hosted=row.host_id == account_id or (
-                row.total_score is None and (row.session_id, account_id) in credited
-            ),
+            hosted=row.host_id == account_id or (row.session_id, account_id) in credited,
             played=row.total_score is not None,
         )
         played = attendance_status == AttendanceStatus.PLAYED

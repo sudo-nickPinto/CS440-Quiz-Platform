@@ -552,7 +552,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
             status={hosted ? "Hosted" : played ? "Completed" : "Absent"}
             headline={
               isHost ? "You hosted this session" : hosted
-                ? "You collaborated on this quiz" : played
+                ? "You helped create this quiz" : played
                 ? `Rank #${session.my_rank} of ${formatScore(session.participant_count)}`
                 : "Did not participate"
             }

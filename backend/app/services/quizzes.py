@@ -1731,7 +1731,13 @@ def add_quiz_collaborator(
             "quiz_owner_cannot_collaborate",
             "The quiz owner cannot also be a collaborator.",
         )
-    collaborator = db.get(QuizCollaborator, (quiz_id, target.account_id))
+    # Serialize re-shares with revocation and preserve the previous grant
+    # before replacing its dates on the current collaborator row.
+    _lock_class_quiz_for_update(db, class_id, quiz_id)
+    collaborator = db.get(
+        QuizCollaborator, (quiz_id, target.account_id),
+        with_for_update=True, populate_existing=True,
+    )
     now = datetime.now(UTC).replace(tzinfo=None)
     if collaborator is not None and collaborator.revoked_at is None:
         raise APIError(
@@ -1745,9 +1751,30 @@ def add_quiz_collaborator(
             account_id=target.account_id,
             permission=payload.permission,
             shared_by_id=account.account_id,
+            created_at=now,
         )
         db.add(collaborator)
     else:
+        recorded_grant = db.scalar(
+            select(QuizCollaboratorEvent.event_id)
+            .where(
+                QuizCollaboratorEvent.quiz_id == quiz_id,
+                QuizCollaboratorEvent.account_id == target.account_id,
+                QuizCollaboratorEvent.action == CollaboratorEventType.SHARED,
+            )
+            .limit(1)
+            .with_for_update()
+        )
+        if recorded_grant is None:
+            db.add(
+                QuizCollaboratorEvent(
+                    quiz_id=quiz_id,
+                    account_id=target.account_id,
+                    action=CollaboratorEventType.SHARED,
+                    actor_id=collaborator.shared_by_id,
+                    occurred_at=collaborator.created_at,
+                )
+            )
         collaborator.permission = payload.permission
         collaborator.shared_by_id = account.account_id
         collaborator.created_at = now
@@ -1759,6 +1786,7 @@ def add_quiz_collaborator(
             account_id=target.account_id,
             action=CollaboratorEventType.SHARED,
             actor_id=account.account_id,
+            occurred_at=now,
         )
     )
     try:
@@ -1807,7 +1835,8 @@ def revoke_quiz_collaborator(
     )
     if collaborator is None or collaborator.revoked_at is not None:
         raise APIError(404, "quiz_collaborator_not_found", "Collaborator not found.")
-    collaborator.revoked_at = datetime.now(UTC).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
+    collaborator.revoked_at = now
     collaborator.revoked_by_id = account.account_id
     db.add(
         QuizCollaboratorEvent(
@@ -1815,6 +1844,7 @@ def revoke_quiz_collaborator(
             account_id=target_account_id,
             action=CollaboratorEventType.REVOKED,
             actor_id=account.account_id,
+            occurred_at=now,
         )
     )
     try:

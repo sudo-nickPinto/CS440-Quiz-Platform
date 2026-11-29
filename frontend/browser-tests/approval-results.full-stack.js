@@ -216,7 +216,7 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   await button(coeditor, "Cards").click();
   const creditCard = coeditor.getByRole("article").filter({ hasText: "Zero-point round" });
   await expect(creditCard.getByText("Hosted", { exact: true })).toBeVisible();
-  await expect(creditCard.getByText("You collaborated on this quiz")).toBeVisible();
+  await expect(creditCard.getByText("You helped create this quiz")).toBeVisible();
   await expect(creditCard.getByRole("link")).toHaveCount(0);
 
   await student.goto(`${quizPage(hosted)}/edit`);
