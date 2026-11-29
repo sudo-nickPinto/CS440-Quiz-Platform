@@ -212,14 +212,13 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   await reviewer.goto(reportPath);
   const summary = reviewer.getByRole("region", { name: "Report summary" });
   await expect(summary.getByText("50%", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Sessions played", { exact: true }).locator("..")).toHaveText("Sessions played1");
-  await expect(summary.getByText("Eligible sessions", { exact: true }).locator("..")).toHaveText("Eligible sessions2");
+  await expect(summary.getByText("Played 1 of 2 sessions", { exact: true })).toBeVisible();
 
   const hostRow = reviewer.getByRole("row", { name: /Student-hosted round/ });
   await expect(hostRow.getByRole("cell", { name: "Hosted", exact: true })).toBeVisible();
   const playedRow = reviewer.getByRole("row", { name: /Zero-point round/ });
   await expect(playedRow.getByRole("cell", { name: "Played", exact: true })).toBeVisible();
-  await expect(playedRow.getByRole("cell", { name: "0", exact: true })).toHaveCount(2);
+  await expect(playedRow).toContainText(/\b0 of \d+ correct/);
   const missedRow = reviewer.getByRole("row", { name: /Missed round/ });
   await expect(missedRow.getByRole("cell", { name: "Absent", exact: true })).toBeVisible();
   await expect(missedRow.getByRole("link")).toHaveCount(0);

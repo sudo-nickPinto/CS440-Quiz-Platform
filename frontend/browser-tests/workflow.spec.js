@@ -363,7 +363,7 @@ test("the organizer roster aligns recent statuses and opens class reports", asyn
     .toHaveAttribute("href", `/app/classes/${CLASS_ID}/sessions/21/report`);
 
   await page.getByRole("link", { name: /Full report/ }).click();
-  const fullReport = page.getByRole("table", { name: "Student session history" });
+  const fullReport = page.getByRole("table", { name: "Quizzes" });
   await expect(fullReport.getByRole("row", { name: /My hosted quiz/ }).getByRole("link")).toHaveCount(0);
 });
 

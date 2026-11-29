@@ -1131,3 +1131,307 @@
     border-right: var(--b);
   }
 }
+
+/* ---------- Classes list: New class form on phones ---------- */
+
+/* Was a squeezed strip (black tag beside a cut-off input, a floating
+   semester select). Now a simple stacked form: "Class name" over a
+   full-width input, "Semester" over a full-width select, then Create
+   class and Close side by side. The black "New class" tag only repeated
+   the button above it, so phones hide it (screen readers still get it). */
+@media (max-width: 640px) {
+  .qp .cl-page form#class-create-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px 10px;
+    padding: 16px;
+  }
+
+  .qp .cl-page form#class-create-panel h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .qp .cl-page form#class-create-panel > label,
+  .qp .cl-page form#class-create-panel > .cl-semester-field {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+    max-width: none;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .qp .cl-page form#class-create-panel > .cl-semester-field > * {
+    width: 100%;
+  }
+
+  .qp .cl-page form#class-create-panel input {
+    width: 100%;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .qp .cl-page form#class-create-panel > button {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- Student report ---------- */
+
+/* Four headline cards on a sand band: points, attendance, accuracy, and the
+   student's average next to the class's. */
+.qp .sr-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px 20px 26px;
+  border-bottom: var(--b);
+  background: var(--sand);
+}
+
+.qp .sr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border: var(--b);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.qp .sr-card.is-points {
+  background: var(--navy);
+  color: var(--color-on-info);
+}
+
+.qp .sr-card h2 {
+  margin: 0;
+  color: var(--navy);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.qp .sr-card.is-points h2 {
+  color: var(--sky);
+}
+
+.qp .sr-card strong {
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.qp .sr-card strong.is-up {
+  color: var(--navy);
+}
+
+.qp .sr-card strong.is-down {
+  color: var(--orange-deep);
+}
+
+.qp .sr-card p {
+  margin: 0;
+  margin-top: auto;
+  color: var(--gray);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.qp .sr-card.is-points p {
+  color: var(--sky-wash);
+}
+
+.qp .sr-badge {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 2px solid var(--color-on-primary);
+  background: var(--orange);
+  color: var(--color-on-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.qp .sr-bar {
+  display: block;
+  height: 12px;
+  border: var(--b-thin);
+  background: var(--paper);
+}
+
+.qp .sr-bar i {
+  display: block;
+  height: 100%;
+  background: var(--navy);
+}
+
+.qp .sr-bar.is-good i {
+  background: var(--orange);
+}
+
+.qp .sr-bar.is-muted i {
+  background: var(--sky);
+}
+
+.qp .sr-compare {
+  display: grid;
+  gap: 7px;
+  margin: auto 0 0;
+}
+
+.qp .sr-compare > div {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.qp .sr-compare dt {
+  color: var(--gray);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.qp .sr-compare dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.qp .sr-compare b {
+  min-width: 42px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.qp .sr-note {
+  background: var(--paper);
+}
+
+/* Quizzes the student never played: a sand date tile instead of apricot. */
+.qp .cl-table td.cl-date.sr-missed {
+  background: var(--sand);
+  color: var(--gray);
+}
+
+.qp .cl-table tr.sr-missed-row .cl-quiz-name {
+  color: var(--gray);
+}
+
+.qp .sr-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border: var(--b-thin);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.qp .sr-status.is-played {
+  background: var(--apricot);
+  color: var(--ink);
+}
+
+.qp .sr-status.is-absent {
+  background: var(--paper);
+  color: var(--gray);
+}
+
+.qp .sr-status.is-hosted {
+  background: var(--sky-soft);
+  color: var(--navy);
+}
+
+@media (max-width: 1100px) {
+  .qp .sr-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qp .sr-card strong {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .qp .sr-stats {
+    gap: 12px;
+    padding: 14px 16px 18px;
+  }
+
+  .qp .sr-card {
+    gap: 8px;
+    padding: 12px 12px 14px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .qp .sr-card h2 {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .qp .sr-card strong {
+    font-size: 26px;
+  }
+
+  .qp .sr-card p {
+    font-size: 12px;
+  }
+
+  .qp .sr-compare > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .qp .sr-compare dt {
+    font-size: 11px;
+  }
+
+  .qp .sr-compare b {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .qp .sr-note {
+    font-size: 12px;
+  }
+}
+
+/* Phones: the points column shrinks to its number so quiz names get the
+   room. */
+@media (max-width: 640px) {
+  .qp .cl-table.sr-rows th:nth-child(4) {
+    width: 1%;
+  }
+
+  .qp .cl-table.sr-rows td:nth-child(4) {
+    white-space: nowrap;
+  }
+
+  .qp .cl-table.sr-rows .cl-meter-cell {
+    display: inline;
+  }
+
+  .qp .cl-table.sr-rows .cl-meter-num {
+    min-width: 0;
+  }
+}
