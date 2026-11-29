@@ -161,3 +161,57 @@ def test_quick_host_lists_your_quizzes_and_hosts_without_approval(live) -> None:
         event = host.receive_json()
         assert event["type"] == "participant_joined"
         assert event["display_name"] == "Lobby Guest"
+
+
+def test_guest_results_and_report_hand_back_their_connection(live, monkeypatch) -> None:
+    """After the game, a guest's results and report load, and each request
+    commits before returning so a whole room asking at once can't exhaust
+    the connection pool (review on #194)."""
+    from sqlalchemy.orm import Session
+
+    client, people = live
+    session = make_session(client, people)
+    sid = session["session_id"]
+    client.app.dependency_overrides.clear()
+    token = guest_join(client, session["join_code"], "Results Guest").json()["guest_token"]
+
+    with client.websocket_connect(ws_url(sid)) as host:
+        authenticate(host, "host")
+        with client.websocket_connect(ws_url(sid)) as guest:
+            guest.send_json({"type": "auth", "token": token})
+            assert guest.receive_json()["type"] == "session_state"
+            host.send_json({"type": "open_question", "question_order": 1, "request_id": "o1"})
+            opened = receive_until(host, "question_opened")[-1]
+            assert guest.receive_json()["type"] == "question_opened"
+            guest.send_json(
+                {
+                    "type": "submit_answer",
+                    "session_question_id": opened["session_question_id"],
+                    "choice_id": opened["choices"][0]["choice_id"],
+                    "request_id": "a1",
+                }
+            )
+            assert guest.receive_json()["type"] == "ack"
+            receive_until(host, "question_results")
+            host.send_json({"type": "end_session", "request_id": "e1"})
+            receive_until(host, "session_ended")
+
+    commits = []
+    real_commit = Session.commit
+
+    def counting_commit(self):
+        commits.append(1)
+        return real_commit(self)
+
+    monkeypatch.setattr(Session, "commit", counting_commit)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    for path in (f"/sessions/{sid}/results", f"/sessions/{sid}/report?personal=true"):
+        commits.clear()
+        response = client.get(path, headers=headers)
+        assert response.status_code == 200, (path, response.text)
+        # One commit from the guest-token lookup, one from the route itself.
+        assert len(commits) >= 2, path
+
+    results = client.get(f"/sessions/{sid}/results", headers=headers).json()
+    assert results["me"]["correct_count"] == 1
