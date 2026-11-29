@@ -570,6 +570,8 @@ function HostQuestionResults({ question, results, stage, controls }) {
             <div
               key={choice.choice_id}
               className={"lv-dist-col" + (choice.correct ? " is-correct" : "")}
+              // Each bar takes its answer's color, matching the label below.
+              style={{ "--bar": `var(--answer-${index % 4})` }}
             >
               <div className="lv-bar-area">
                 <div
@@ -833,18 +835,10 @@ function ConnectedSession({ sessionId }) {
         type="button"
         className="qb-btn"
         disabled={!canAct}
-        onClick={() =>
-          void confirmAndRun(
-            {
-              label: "End session",
-              title: "That was the last question.",
-              message: "End the session and save the final results?",
-              confirmLabel: "End session",
-              cancelLabel: "Not yet",
-            },
-            live.end,
-          )
-        }
+        // "Finish quiz" already says it; a second "End session?" prompt
+        // after the last question only slowed the host down. The header's
+        // End session button (which can cut a quiz short) still asks.
+        onClick={() => run(live.end)}
       >
         Finish quiz →
       </button>

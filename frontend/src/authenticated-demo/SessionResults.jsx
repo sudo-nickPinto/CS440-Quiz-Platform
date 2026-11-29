@@ -19,6 +19,7 @@ import {
   correctionRequest,
 } from "./sessionCorrections";
 import "./session-results.css";
+import { formatDateTime } from "../formatDate";
 
 const LABEL = {
   correct: "Correct",
@@ -136,9 +137,7 @@ function Title({ report, host, children, backTo, backLabel }) {
         <h1>{report.quiz_title}</h1>
         <p>
           Hosted by {report.host_name} ·{" "}
-          {report.ended_at
-            ? new Date(report.ended_at).toLocaleString()
-            : "Session ended"}
+          {formatDateTime(report.ended_at, "Session ended")}
         </p>
       </div>
 
@@ -901,9 +900,7 @@ export function ParticipantResults({ report, backTo, backLabel }) {
             <h1>{report.quiz_title}</h1>
             <p>
               Hosted by <b>{report.host_name}</b> ·{" "}
-              {report.ended_at
-                ? new Date(report.ended_at).toLocaleString()
-                : "Session ended"}
+              {formatDateTime(report.ended_at, "Session ended")}
             </p>
           </div>
 

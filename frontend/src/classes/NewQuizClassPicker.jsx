@@ -43,7 +43,11 @@ export default function NewQuizClassPicker() {
               <li key={item.id}>
                 <Link to={`/app/quizzes/new?class=${item.id}`}>
                   <strong>{item.name}</strong>
-                  <span>{item.roleLabel}</span>
+                  <span>
+                    {/* Semesters of one course share a name; tell them apart. */}
+                    {item.semester ? `${item.semester} · ` : ""}
+                    {item.roleLabel}
+                  </span>
                 </Link>
               </li>
             ))}

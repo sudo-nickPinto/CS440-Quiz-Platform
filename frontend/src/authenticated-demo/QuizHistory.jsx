@@ -7,17 +7,11 @@ import RequestError from "./RequestError";
 import { useAction, useApi, useResource } from "./rest";
 import { useConfirm } from "./useConfirm";
 import "./quiz-history.css";
+import { formatDateTime } from "../formatDate";
 
 const PAGE_SIZE = 20;
 
-function displayDate(value) {
-  if (!value) return "Date unavailable";
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Date unavailable"
-    : date.toLocaleString();
-}
+const displayDate = (value) => formatDateTime(value, "Date unavailable");
 
 // The class-admin mockup's date block: "OCT / 19"
 function DateBlock({ value }) {
@@ -163,15 +157,13 @@ function HistoryList({ endpoint, host, backTo }) {
                   <DateBlock value={when} />
 
                   <div className="qh-main">
-                    <strong>Session #{session.session_id}</strong>
+                    {/* The date names the session; the status has its own
+                        column, so no internal "Session #24" or repeat. */}
+                    <strong>{displayDate(when)}</strong>
                     <small>
                       Version {session.version_number}
                       {" · "}
                       Hosted by {session.host_name}
-                    </small>
-                    <small>
-                      {cancelled ? "Cancelled" : "Completed"}:{" "}
-                      {displayDate(when)}
                     </small>
                   </div>
 
@@ -190,7 +182,7 @@ function HistoryList({ endpoint, host, backTo }) {
                       <Link
                         className="qh-go"
                         to={`/app/results/${host ? "host" : "me"}/${session.session_id}`}
-                        aria-label={`View report for session ${session.session_id}`}
+                        aria-label={`View report for the session on ${displayDate(when)}`}
                       >
                         <span aria-hidden="true">→</span>
                       </Link>

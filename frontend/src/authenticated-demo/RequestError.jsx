@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth0 } from '@auth0/auth0-react'
+import { Link } from 'react-router'
 import { NEEDS_INTERACTION, PASSWORD_CONNECTION, returnToState } from '../api'
 
 export default function RequestError({ error, retry }) {
@@ -24,6 +25,23 @@ export default function RequestError({ error, retry }) {
         >
           Log out
         </button>
+      </div>
+    )
+  }
+
+  // Missing or off-limits (a quiz from another class, a deleted session):
+  // retrying can't help, so say so and offer a way back instead. Only for
+  // page loads (they pass retry); a refused action keeps its message.
+  if (retry && (error.status === 404 || error.status === 403)) {
+    return (
+      <div className="cl-state qp-missing" role="alert">
+        <h2>{error.status === 404 ? 'Not found' : 'Access unavailable'}</h2>
+        <p>
+          {error.status === 404
+            ? 'This page may have been moved to the trash or never existed.'
+            : 'You do not have permission to view this page.'}
+        </p>
+        <Link to="/app/classes">Back to classes</Link>
       </div>
     )
   }

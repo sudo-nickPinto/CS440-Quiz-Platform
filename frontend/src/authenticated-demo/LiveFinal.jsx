@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import Avatar from "../avatars/Avatar";
+import { finalHeadline } from "./finalHeadline";
 
 // End-of-quiz screens from presenter-flow-main.html (podium + top 5) and
 // participant-flow-main.html ("Quiz complete · Great job!"). They read the
@@ -28,9 +29,16 @@ export function HostFinal({ final, title, totalQuestions, sessionId, backTo }) {
   );
   const top = standings.slice(0, 5);
 
-  // Podium order on screen: 2nd, 1st, 3rd
-  const podium = [standings[1], standings[0], standings[2]];
-  const heights = ["58%", "80%", "40%"];
+  // Podium order on screen: 2nd, 1st, 3rd. With one or two players only
+  // their columns are drawn, so the podium isn't a lone block off to one
+  // side of three slots.
+  const [podium, heights] =
+    standings.length >= 3
+      ? [[standings[1], standings[0], standings[2]], ["58%", "80%", "40%"]]
+      : standings.length === 2
+        ? [[standings[1], standings[0]], ["58%", "80%"]]
+        : [[standings[0]], ["80%"]];
+  const small = standings.length < 3;
 
   return (
     <section className="lv-final" aria-labelledby="final-title">
@@ -41,8 +49,12 @@ export function HostFinal({ final, title, totalQuestions, sessionId, backTo }) {
       <h1 id="final-title">Final results</h1>
 
       {standings.length ? (
-        <div className="lv-final-grid">
-          <div className="lv-podium" aria-hidden="true">
+        <div className={"lv-final-grid" + (small ? " is-small" : "")}>
+          <div
+            className="lv-podium"
+            aria-hidden="true"
+            style={{ "--cols": podium.length }}
+          >
             {podium.map((row, index) =>
               row ? (
                 <div
@@ -116,7 +128,9 @@ export function ParticipantFinal({ final, totalQuestions, sessionId, backTo }) {
         ★
       </div>
       <p className="lv-eyebrow">Quiz complete</p>
-      <h1 id="complete-title">{me ? "Great job!" : "Thanks for playing!"}</h1>
+      <h1 id="complete-title">
+        {me ? finalHeadline(me.correct_count, totalQuestions) : "Thanks for playing!"}
+      </h1>
 
       {me && (
         <>
@@ -137,11 +151,6 @@ export function ParticipantFinal({ final, totalQuestions, sessionId, backTo }) {
               <strong>{fmt(me.total_score)}</strong>
             </div>
           </div>
-
-          <p className="lv-sub">
-            Your recorded result is {me.correct_count} out of {totalQuestions}{" "}
-            correct.
-          </p>
         </>
       )}
 

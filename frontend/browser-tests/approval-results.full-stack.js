@@ -168,9 +168,8 @@ async function finishSession({ host, player, quiz, prompt, answer }) {
   await button(host, /Start quiz/).click();
   await expect(host.getByRole("heading", { name: prompt, exact: true })).toBeVisible();
   await button(player, new RegExp(answer)).click();
+  // Finish quiz ends the session directly; no second confirmation.
   await button(host, /Finish quiz/).click();
-  const confirm = host.getByRole("dialog", { name: "That was the last question." });
-  await button(confirm, "End session").click();
   await expect(host.getByRole("heading", { name: "Final results" })).toBeVisible();
   await expect(player.getByText("Quiz complete", { exact: true })).toBeVisible();
   await completion({ type: "session_ended", reason: "COMPLETED" });

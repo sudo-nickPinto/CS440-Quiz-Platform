@@ -1,0 +1,1133 @@
+/*
+ * UI polish pass (November 28, 2026 UI tour).
+ *
+ * Imported last from main.jsx so it wins over the older sheets. Their load
+ * order isn't the order PreviewApp lists them in: class-admin.css is pulled
+ * in early by QuizCollaboratorDialog, so classes.css loads after it and
+ * undid some of its phone rules (the Classes title bar overlap).
+ */
+
+/* ---------- Classes list title bar ---------- */
+
+/* Phones: the heading gets its own row and the two buttons share the next,
+   instead of "+ New class" sliding over "CLASSES". */
+@media (max-width: 640px) {
+  .qp .cl-titlebar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .qp .cl-titlebar h1 {
+    flex: 1 0 100%;
+    border-bottom: var(--b);
+  }
+
+  .qp .cl-titlebar small {
+    display: inline;
+    margin-left: 10px;
+    font-size: 11px;
+  }
+
+  .qp .cl-titlebar button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .qp .cl-titlebar button:first-of-type {
+    border-left: 0;
+  }
+}
+
+/* While its form is open, "+ New class" stays blue with a bar under it,
+   rather than turning beige and looking disabled. */
+.qp .cl-titlebar .cl-new[aria-expanded="true"] {
+  background: var(--sky-soft);
+  box-shadow: inset 0 -6px 0 var(--navy);
+}
+
+/* ---------- Reports ---------- */
+
+/* Summary tiles: labels that wrap to two lines no longer push their
+   numbers below the others. */
+.qp .cl-summary .cl-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Phones and tablets: the student report's 8-column sessions table becomes
+   one card per session instead of running off the right edge. */
+@media (max-width: 900px) {
+  .qp .cl-stack-table,
+  .qp .cl-stack-table tbody,
+  .qp .cl-stack-table tr,
+  .qp .cl-stack-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .qp .cl-stack-table thead {
+    display: none;
+  }
+
+  .qp .cl-stack-table tr {
+    padding: 10px 14px;
+    border-bottom: var(--b-thin);
+  }
+
+  .qp .cl-stack-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .qp .cl-stack-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--gray);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .qp .cl-stack-table td[data-label="Quiz"] {
+    font-weight: 700;
+  }
+
+  .qp .cl-stack-table td[colspan] {
+    display: block;
+    text-align: center;
+  }
+}
+
+/* Not found / access unavailable (RequestError for page loads). */
+.qp .qp-missing {
+  margin: 0;
+  background: var(--paper);
+}
+
+.qp .qp-missing a {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Join page ---------- */
+
+/* The "000000" hint is light enough that it can't pass for a typed code. */
+.qp input.ui-code-input::placeholder {
+  color: var(--ink);
+  opacity: 0.18;
+}
+
+/* "Already joined?" lines up with the code box above it. */
+.qp .ui-join-page .ui-return {
+  max-width: 380px;
+  margin: 32px auto 0;
+}
+
+/* ---------- Class page and quiz page on phones ---------- */
+
+@media (max-width: 640px) {
+  /* All class tabs on one row (Approvals used to wrap onto its own). */
+  .qp .cl-section-tabs > [role="group"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .qp .cl-section-tabs > [role="group"] > button {
+    flex: none;
+    min-width: 0;
+    padding: 14px 2px;
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* "+ Add student · Export grades · …" on one row; the … button used to
+     drop onto a row of its own. Same for "Edit quiz · Host live · …". */
+  .qp .cl-classbar .cl-actions,
+  .qp .qv-actions {
+    flex-wrap: nowrap;
+  }
+
+  .qp .cl-classbar .cl-actions > button,
+  .qp .qv-actions > a,
+  .qp .qv-actions > span {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding-inline: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .qp .cl-classbar .cl-actions > details,
+  .qp .qv-actions > details {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+/* Student Reports: a 0-point game keeps its rank but on a plain tile. */
+.qp .cl-table td.cl-rank-lead.is-zero {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+/* ---------- Quiz editor save bar on phones ---------- */
+
+/* Was ~180px tall (two full-width stacked buttons); now one short row of
+   two buttons under a small status line. */
+@media (max-width: 640px) {
+  .qp .qe-savebar-in {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .qp .qe-savebar-msg {
+    flex: 1 0 100%;
+    font-size: 12px;
+  }
+
+  .qp .qe-save-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .qp .qe-save-actions > .qb-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+/* ---------- Live: final results ---------- */
+
+/* The podium draws only as many columns as there are players (1–3). */
+.qp .lv-podium {
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+}
+
+/* One or two players: podium and list stack in one centered column
+   instead of a small podium on the left and a list on the right. */
+.qp .lv-final-grid.is-small {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  gap: 24px;
+}
+
+.qp .lv-final-grid.is-small .lv-final-board,
+.qp .lv-final-grid.is-small .lv-board {
+  width: 100%;
+}
+
+.qp .lv-final-grid.is-small .lv-podium {
+  height: 300px;
+  padding-inline: 10%;
+}
+
+/* Phones: podium names wrap to two lines instead of "Taha Sa…". */
+@media (max-width: 640px) {
+  .qp .lv-podium-name strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+}
+
+/* ---------- Live: "How did everyone answer?" ---------- */
+
+/* Bars are their answer's color (the wrong ones were beige and the
+   correct one pale blue, so color no longer matched the labels). Wrong
+   answers are dimmed so the correct bar still stands out. */
+.qp .lv-dist .lv-dbar {
+  border: var(--b-thin);
+  border-bottom: 0;
+  /* A paler tint, not opacity, so the count above the bar stays crisp. */
+  background: color-mix(in srgb, var(--bar, var(--sand)) 50%, var(--paper));
+}
+
+.qp .lv-dist .is-correct .lv-dbar {
+  border-top: 6px solid var(--ink);
+  background: var(--bar, var(--sky-soft));
+}
+
+/* Report dates stay on one line on wide screens. */
+@media (min-width: 901px) {
+  .qp .cl-stack-table td[data-label="Date"] {
+    white-space: nowrap;
+  }
+}
+
+/* Dates in class tables ("Nov 28, 2026") stay on one line. */
+.qp .cl-table span.cl-dim {
+  white-space: nowrap;
+}
+
+/* ---------- Class and report headers with long names ---------- */
+
+/* A long class name used to squeeze "← Classes" onto two lines (and the
+   action buttons with it) once the buttons sat beside the title on wide
+   screens. Only the title may shrink and wrap. */
+.qp .cl-classbar > a.cl-button,
+.qp .cl-classbar > .cl-actions,
+.qp .cl-classbar > .cl-view-switch {
+  flex-shrink: 0;
+}
+
+.qp .cl-classbar > a.cl-button,
+.qp .cl-classbar .cl-actions > button,
+.qp .cl-classbar .cl-actions > a {
+  white-space: nowrap;
+}
+
+.qp .cl-class-title {
+  min-width: 0;
+}
+
+.qp .cl-class-title h1 {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Class tables on tablets and phones ---------- */
+
+/* Presentations ran past the right edge from 768px down, hiding the row
+   buttons. Below 900px drop the score bar (the number stays) and the Top
+   score column. (class-admin.css has this at 760px, but loads too early
+   to win.) */
+@media (max-width: 900px) {
+  .qp .cl-rows .cl-top-col {
+    display: none;
+  }
+
+  .qp .cl-meter-cell {
+    min-width: 0;
+  }
+
+  .qp .cl-meter {
+    display: none;
+  }
+}
+
+/* Long student names and emails wrap instead of widening the table. */
+.qp .cl-stu-name,
+.qp .cl-stu-who small {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  /* Students table on phones: slimmer rank, average and toggle columns so
+     a normal name fits on one line; only very long ones wrap. */
+  .qp .cl-stu-table th,
+  .qp .cl-stu-table td {
+    padding-inline: 6px;
+  }
+
+  .qp .cl-stu-table th:first-child,
+  .qp .cl-stu-table td.cl-stu-lead {
+    width: 40px;
+  }
+
+  .qp .cl-stu-table td.cl-num.cl-big {
+    font-size: 16px;
+  }
+
+  .qp .cl-stu-who {
+    min-width: 0;
+  }
+}
+
+/* Phones: Presentations (admin view) fits 360–390px. The date tile narrows,
+   cells use less side padding, and the quiz name gets what's left. */
+@media (max-width: 640px) {
+  .qp .cl-table.cl-rows:not(.cl-member-rows) th,
+  .qp .cl-table.cl-rows:not(.cl-member-rows) td {
+    padding-inline: 6px;
+  }
+
+  /* Headers may wrap ("LAST / HOSTED"); they set the column minimums. */
+  .qp .cl-table.cl-rows:not(.cl-member-rows) th {
+    font-size: 10px;
+    letter-spacing: 0;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) td.cl-date {
+    width: 52px;
+    padding: 0;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) .cl-date-block b {
+    font-size: 20px;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) td.cl-go-cell {
+    width: 48px;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) .cl-meter-num {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Narrowest phones: the Attended column goes (the student's report and
+     the session results still show it). */
+  .qp .cl-table.cl-rows:not(.cl-member-rows) .cl-num {
+    display: none;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) .cl-date-block {
+    padding-inline: 2px;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) .cl-date-block small {
+    font-size: 10px;
+  }
+
+  .qp .cl-table.cl-rows:not(.cl-member-rows) td.cl-go-cell {
+    width: 44px;
+  }
+}
+
+/* 360px phones: class tables were a few pixels too wide. */
+@media (max-width: 380px) {
+  .qp .cl-table:not(.cl-stack-table) th,
+  .qp .cl-table:not(.cl-stack-table) td:not(.cl-date):not(.cl-rank-lead) {
+    padding-inline: 4px;
+  }
+}
+
+/* Session results tiles: on phones "Average correct" wraps to two lines;
+   the numbers still line up along the bottom. */
+.qp .rr-summary .rr-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- Page headers: class page, class reports, quiz page ---------- */
+
+/* One layout for all three. A small back link sits top left, with the view
+   switch or Add collaborator top right. The name gets a full-width row, so
+   it no longer wraps early beside the buttons and leaves white space on the
+   right. Under it is one quiet line (role · semester · code, or the quiz
+   facts) instead of a row of boxed tags, with the actions on its right. */
+.qp .cl-classbar.cl-head,
+.qp .qv-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back aside"
+    "title title"
+    "meta actions";
+  align-items: center;
+  gap: 10px 24px;
+  padding: 16px 24px 20px;
+  border-bottom: var(--b);
+  background: var(--paper);
+}
+
+.qp .cl-head > .cl-head-back,
+.qp .qv-head > .cl-head-back {
+  grid-area: back;
+}
+
+/* Phones: the quiz page's back button is a small text link on the top
+   row; the class page and reports keep the boxed button, just smaller. */
+@media (max-width: 900px) {
+  .qp .qv-head > a.cl-head-back {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 4px 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .qp .qv-head > a.cl-head-back:hover {
+    background: none;
+    filter: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .qp .cl-classbar.cl-head > a.cl-head-back {
+    justify-self: start;
+    min-height: 0;
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+}
+
+.qp .cl-head > .cl-class-title,
+.qp .qv-head > .qv-head-title {
+  grid-area: title;
+  min-width: 0;
+}
+
+/* The name, with the pencil right after its last word. */
+.qp .cl-head .cl-title-row:not(form) {
+  display: block;
+}
+
+.qp .cl-head .cl-title-row:not(form) h1 {
+  display: inline;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.15;
+}
+
+.qp .cl-page button.cl-edit-name.cl-head-edit {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 12px;
+  padding: 0;
+  font-size: 15px;
+  letter-spacing: 0;
+  vertical-align: 6px;
+}
+
+.qp .cl-head .cl-rename textarea {
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.qp .cl-head-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+  margin: 0;
+  color: var(--gray);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Every item starts with a dot, and the line's left 20px is clipped, so
+   a line never starts with "·" when the facts wrap. */
+.qp p.cl-head-meta {
+  margin-left: -20px;
+  clip-path: inset(-6px -6px -6px 20px);
+}
+
+.qp .cl-head-meta > *::before {
+  content: "·";
+  display: inline-block;
+  width: 20px;
+  color: var(--gray);
+  font-weight: 700;
+  text-align: center;
+}
+
+.qp .cl-head-meta .is-role {
+  color: var(--orange-deep);
+}
+
+.qp .cl-head-meta .is-role.is-member {
+  color: var(--navy);
+}
+
+/* The class code: plain text you can click to copy. */
+.qp .cl-page .cl-head-code {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--gray);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.qp .cl-page .cl-head-code b {
+  color: var(--ink);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.qp .cl-page .cl-head-code:hover b {
+  color: var(--navy);
+  text-decoration-style: solid;
+}
+
+.qp .cl-head > .cl-actions,
+.qp .cl-head > .cl-head-actions {
+  grid-area: actions;
+  justify-self: end;
+  margin: 0;
+}
+
+.qp .cl-head-actions > .cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Admin | User switch, top right; smaller on phones. */
+.qp .cl-head > .cl-view-switch {
+  grid-area: aside;
+  justify-self: end;
+}
+
+@media (max-width: 900px) {
+.qp .cl-head > .cl-view-switch {
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp .cl-head > .cl-view-switch > span {
+  padding: 0 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.qp .cl-head > .cl-view-switch button {
+  min-height: 0;
+  padding: 5px 12px;
+  font-size: 11px;
+}
+}
+
+@media (max-width: 900px) {
+  .qp .cl-classbar.cl-head,
+  .qp .qv-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back aside"
+      "title title"
+      "meta meta"
+      "actions actions";
+    gap: 8px 12px;
+    padding: 12px 16px 16px;
+  }
+
+  .qp .cl-head > .cl-actions,
+  .qp .cl-head > .cl-head-actions {
+    justify-self: stretch;
+    margin-top: 6px;
+  }
+
+  .qp .cl-head .cl-actions {
+    flex-wrap: nowrap;
+  }
+
+  .qp .cl-head .cl-actions > button,
+  .qp .cl-head .cl-actions > a {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  .qp .cl-head-meta {
+    font-size: 11px;
+  }
+
+  .qp p.cl-head-meta {
+    margin-left: -16px;
+    clip-path: inset(-6px -6px -6px 16px);
+  }
+
+  .qp .cl-head-meta > *::before {
+    width: 16px;
+  }
+}
+
+/* ---------- Quiz page ---------- */
+
+.qp .qv-head > .qv-share-cell {
+  grid-area: aside;
+  justify-self: end;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.qp .qv-head .qv-share {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 6px 12px;
+  border: var(--b-thin);
+  box-shadow: 2px 2px 0 var(--ink);
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 12px;
+}
+
+.qp .qv-head .qv-share:hover {
+  background: var(--sky-soft);
+}
+
+.qp .qv-head .qv-share-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.qp .qv-head .qv-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* The strip: the timeline stretches across the room the buttons leave, so
+   it's one even bar instead of a box floating in the middle. */
+.qp .qv > .qv-strip {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "track actions";
+  gap: 12px 20px;
+  padding: 12px 24px;
+}
+
+.qp .qv > .qv-strip > .qf-inline {
+  justify-self: stretch;
+  width: 100%;
+}
+
+.qp .qv > .qv-strip .qf-inline .qf-track li {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .qp .qv > .qv-strip {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "track"
+      "actions";
+    padding: 12px 16px;
+  }
+
+  .qp .qv > .qv-strip > .qv-actions {
+    justify-content: stretch;
+  }
+
+  .qp .qv > .qv-strip > .qv-actions > :not(details) {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .qp .qv > .qv-strip > .qv-actions > details {
+    flex: 0 0 auto;
+  }
+
+  /* Host live is a button inside a wrapper; it fills its share too. */
+  .qp .qv > .qv-strip > .qv-actions > :is(div, span) > button,
+  .qp .qv > .qv-strip > .qv-actions > :is(div, span) > a {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .qp .qv-head .qv-share {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .qp .qv > .qv-strip .qf-inline .qf-track li {
+    padding: 7px 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/* The class ⋯ now always ends the actions row, so its menu opens to the
+   left on phones too (class-admin.css opened it rightward, off screen). */
+.qp .cl-head .cl-class-options .ui-row-options {
+  right: 0;
+  left: auto;
+}
+
+/* ---------- Page headers on laptops and desktops ---------- */
+
+/* Two compact rows beside the boxed back button, as before: the name with
+   the Admin | User switch on its right, then the role · semester · code
+   line with the buttons on its right. No separate back-link row and no
+   oversized title, so no empty band above the tabs. */
+@media (min-width: 901px) {
+  /* The name takes the whole width; the buttons and the Admin | User
+     switch share the second row, right of the role · semester · code. */
+  .qp .cl-classbar.cl-head {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 2px 16px;
+    padding: 18px 20px;
+  }
+
+  .qp .cl-head > .cl-view-switch {
+    align-self: center;
+  }
+
+  /* Reports and the student view have no switch: the buttons sit
+     centered beside both rows. */
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back title actions"
+      ".    meta  meta";
+  }
+
+  .qp .cl-classbar.cl-head > a.cl-head-back {
+    align-self: center;
+  }
+
+  .qp .cl-head .cl-title-row:not(form) h1 {
+    font-size: clamp(22px, 2.5vw, 30px);
+    line-height: 1.2;
+  }
+
+  .qp .cl-head .cl-rename textarea {
+    font-size: clamp(22px, 2.5vw, 30px);
+  }
+
+  .qp .cl-page button.cl-edit-name.cl-head-edit {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    vertical-align: 4px;
+  }
+
+  /* Quiz page: the old bar. Full-height "← Class" cell on the left, the
+     title and facts in the middle, the navy Add collaborator cell on the
+     right. */
+  .qp .qv-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back title aside"
+      "back meta aside";
+    gap: 0;
+    padding: 0;
+  }
+
+  .qp .qv-head > a.qe-back {
+    align-self: stretch;
+  }
+
+  .qp .qv-head > .qv-head-title {
+    padding: 14px 22px 4px;
+  }
+
+  .qp .qv-head .qv-title {
+    font-size: clamp(24px, 2.6vw, 32px);
+  }
+
+  .qp .qv-head > p.cl-head-meta {
+    margin: 0;
+    padding: 0 22px 14px 2px;
+    clip-path: inset(-6px -6px -6px 22px);
+  }
+
+  .qp .qv-head > .qv-share-cell {
+    align-self: stretch;
+    border-left: var(--b);
+  }
+
+  .qp .qv-head .qv-share {
+    width: 100%;
+    height: 100%;
+    padding: 0 22px;
+    border: 0;
+    box-shadow: none;
+    background: var(--navy);
+    color: var(--paper);
+    font-size: 15px;
+  }
+
+  .qp .qv-head .qv-share:hover {
+    background: var(--ink);
+  }
+
+  .qp .qv-head .qv-share-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* The approval timeline: a little taller with larger text, easier to
+   read. */
+.qp .qv > .qv-strip .qf-inline .qf-track li {
+  padding-block: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .qp .qv > .qv-strip .qf-inline .qf-track li {
+    padding-block: 10px;
+    font-size: 12px;
+  }
+}
+
+/* Small laptops and tablets: role · semester · code gets the second row
+   to itself; the buttons and the switch take a third. */
+@media (min-width: 901px) and (max-width: 1299px) {
+  .qp .cl-classbar.cl-head {
+    grid-template-areas:
+      "back title title title"
+      ".    meta meta meta"
+      ".    actions actions aside";
+    row-gap: 6px;
+  }
+
+  .qp .cl-classbar.cl-head > .cl-actions {
+    justify-self: start;
+  }
+}
+
+
+/* ---------- Class header: one row on wide screens ---------- */
+
+/* "← Classes", the name, the buttons and the Admin | User switch share one
+   row; role · semester · code sits right under the name. The name and the
+   tags fill exactly the buttons' height: the name's top lines up with the
+   buttons' top and the tags' bottom with their bottom. A name too long to
+   fit ends in "…" before the buttons (the full name shows on hover).
+   Reports and the student view (no switch) do this from 901px; the class
+   page with its switch from 1300px, below which the name gets its own row. */
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) {
+    grid-template-areas:
+      "back title actions"
+      "back meta  actions";
+    row-gap: 0;
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-classbar.cl-head {
+    grid-template-areas:
+      "back title actions aside"
+      "back meta  actions aside";
+    row-gap: 0;
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > *,
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) .cl-actions {
+    align-self: stretch;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) .cl-actions {
+    align-items: stretch;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > .cl-class-title,
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > p.cl-head-meta {
+    align-self: start;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > p.cl-head-meta {
+    align-self: end;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) .cl-title-row:not(form),
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > .cl-class-title:not(:has(.cl-title-row)) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) .cl-class-title h1 {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) .cl-head-edit {
+    flex: none;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-classbar.cl-head > *,
+  .qp .cl-classbar.cl-head .cl-actions {
+    align-self: stretch;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions {
+    align-items: stretch;
+  }
+
+  .qp .cl-classbar.cl-head > .cl-class-title {
+    align-self: start;
+  }
+
+  .qp .cl-classbar.cl-head > p.cl-head-meta {
+    align-self: end;
+  }
+
+  .qp .cl-classbar.cl-head .cl-title-row:not(form) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .qp .cl-classbar.cl-head .cl-title-row:not(form) h1 {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qp .cl-classbar.cl-head .cl-head-edit {
+    flex: none;
+  }
+}
+
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head .cl-title-row:not(form) {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+}
+
+/* In the one-row layouts the row's gap spaces the pencil, not its margin. */
+@media (min-width: 901px) {
+  .qp .cl-page .cl-classbar.cl-head:not(:has(> .cl-view-switch)) button.cl-edit-name.cl-head-edit {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-page .cl-classbar.cl-head button.cl-edit-name.cl-head-edit {
+    margin-left: 0;
+  }
+}
+
+/* Lift the name so its letters start level with the buttons' top edge
+   (the line box adds about 5px above the capitals). */
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > .cl-class-title {
+    margin-top: -5px;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-classbar.cl-head > .cl-class-title {
+    margin-top: -5px;
+  }
+}
+
+/* And drop role · semester · code so the bottom of its capitals is level
+   with the buttons' bottom edge (the line box adds space under them). */
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > p.cl-head-meta {
+    position: relative;
+    top: 4px;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-classbar.cl-head > p.cl-head-meta {
+    position: relative;
+    top: 4px;
+  }
+}
+
+/* ---------- Class header: equal boxes ---------- */
+
+/* Wide screens: "← Classes", the buttons, ⋯ and the switch are all the
+   buttons' natural height (46px), and the name and tags fit exactly that
+   height (the gap between them is tightened by 4px). */
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > .cl-class-title {
+    margin-bottom: -4px;
+  }
+
+  .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > a.cl-button.cl-head-back {
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1300px) {
+  .qp .cl-classbar.cl-head > .cl-class-title {
+    margin-bottom: -4px;
+  }
+
+  .qp .cl-classbar.cl-head > a.cl-button.cl-head-back {
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions > .cl-class-options {
+    display: flex;
+    align-self: stretch;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions > .cl-class-options > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    align-self: stretch;
+  }
+}
+
+/* Phones: "← Classes" is exactly the Admin | User switch's height. */
+@media (max-width: 900px) {
+  .qp .cl-classbar.cl-head > a.cl-button.cl-head-back {
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+}
+
+/* Phones: a divider between every class tab (an older rule dropped the
+   one after every second tab, from when they wrapped two per row). */
+@media (max-width: 640px) {
+  .qp .cl-section-tabs > [role="group"] > button:not(:last-child) {
+    border-right: var(--b);
+  }
+}

@@ -10,6 +10,7 @@ import {
 import { useFileDownload } from "../authenticated-demo/useFileDownload";
 import { attendanceLabel, formatAttendanceRate, rowLink, sessionResultsPath } from "./classHelpers";
 import { useClassResource } from "./classResources";
+import { formatDateTime } from "../formatDate";
 
 function validId(value) {
   return (
@@ -22,30 +23,35 @@ function number(value) {
   return value == null ? "—" : Number(value).toLocaleString();
 }
 
-function date(value) {
-  if (!value) return "—";
-
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString();
+// Averages are whole points, as on the class page (2,128, not 2,128.4).
+function rounded(value) {
+  return value == null ? "—" : Math.round(Number(value)).toLocaleString();
 }
+
+const date = (value) => formatDateTime(value);
 
 function ReportFrame({ classId, title, actions, error, children }) {
   return (
     <section className="cl-page">
-      <header className="cl-classbar">
+      {/* Same header as the class page: back link on top, the full-width
+          title, then the buttons. */}
+      <header className="cl-classbar cl-head">
         <Link
-          className="cl-button cl-secondary"
+          className="cl-button cl-secondary cl-head-back"
           to={validId(classId) ? `/app/classes/${classId}` : "/app/classes"}
         >
-          ← Class dashboard
+          <span aria-hidden="true">←</span> Class
         </Link>
 
         <div className="cl-class-title">
-          <p className="cl-eyebrow">Class report</p>
-          <h1>{title}</h1>
+          <h1 title={typeof title === "string" ? title : undefined}>{title}</h1>
         </div>
 
-        {actions}
+        <p className="cl-head-meta">
+          <span className="is-role is-member">Class report</span>
+        </p>
+
+        {actions && <div className="cl-head-actions">{actions}</div>}
       </header>
 
       <RequestError error={error} />
@@ -60,7 +66,7 @@ function ReportRequest({ valid, resource, children }) {
     return (
       <div className="cl-state" role="alert">
         <h2>Invalid report address</h2>
-        <p>Open this report from the class dashboard.</p>
+        <p>Open this report from the class page.</p>
       </div>
     );
   }
@@ -131,7 +137,7 @@ function SessionReport({ report, classId, onCorrected, refreshing }) {
       <HostResults
         report={report}
         backTo={backTo}
-        backLabel="Class dashboard"
+        backLabel="Class"
         exportPath={`/classes/${classId}/sessions/${report.session_id}/export.xlsx`}
         exportName={`class-${classId}-session-${report.session_id}-results.xlsx`}
         exportLabel="Export Excel"
@@ -146,7 +152,7 @@ function SessionReport({ report, classId, onCorrected, refreshing }) {
       <ParticipantResults
         report={report}
         backTo={backTo}
-        backLabel="Class dashboard"
+        backLabel="Class"
       />
     );
   }
@@ -204,7 +210,7 @@ function StudentReport({ report, classId }) {
       <Summary
         items={[
           ["Sessions played", number(report.session_count)],
-          ["Average points", number(report.average_score)],
+          ["Average points", rounded(report.average_score)],
           ["Total points", number(report.total_points)],
           [
             "Attendance",
@@ -215,18 +221,18 @@ function StudentReport({ report, classId }) {
           ["Eligible sessions", number(report.attendance_session_count)],
           ["Correct answers", number(report.correct_count)],
           ["Incorrect / unanswered", number(report.incorrect_count)],
-          ["Class average", number(report.class_average)],
+          ["Class average", rounded(report.class_average)],
         ]}
       />
 
       <p className="cl-section-note">
         Attendance excludes sessions the student hosted. Average points use
-        sessions the student played. Unanswered questions count as incorrect. Class-wide figures are shown only when the
-        backend grants access.
+        sessions the student played. Unanswered questions count as incorrect.
       </p>
 
       <div className="cl-table-wrap">
-        <table className="cl-table">
+        {/* Phones stack each row into a card; data-label names each cell. */}
+        <table className="cl-table cl-stack-table">
           <caption className="cl-sr">Student session history</caption>
 
           <thead>
@@ -251,14 +257,14 @@ function StudentReport({ report, classId }) {
               }) : null;
               return (
                 <tr key={session.session_id} {...(to && rowLink(navigate, to))}>
-                  <td>{date(session.started_at)}</td>
-                  <td>{session.quiz_title}</td>
-                  <td>{status}</td>
-                  <td>{played ? number(session.points) : "—"}</td>
-                  <td>{played ? number(session.correct) : "—"}</td>
-                  <td>{played ? number(session.incorrect) : "—"}</td>
-                  <td>{played ? number(session.rank) : "—"}</td>
-                  <td>
+                  <td data-label="Date">{date(session.started_at)}</td>
+                  <td data-label="Quiz">{session.quiz_title}</td>
+                  <td data-label="Participation">{status}</td>
+                  <td data-label="Points">{played ? number(session.points) : "—"}</td>
+                  <td data-label="Correct">{played ? number(session.correct) : "—"}</td>
+                  <td data-label="Incorrect">{played ? number(session.incorrect) : "—"}</td>
+                  <td data-label="Rank">{played ? number(session.rank) : "—"}</td>
+                  <td data-label="Report">
                     {to ? (
                       <Link to={to}>Session report →</Link>
                     ) : (
