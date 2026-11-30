@@ -507,10 +507,11 @@ def test_session_title_search_preserves_member_fields_and_outsider_denial(
     assert set(items[0]) == {
         "session_id", "quiz_id", "quiz_title", "status", "host_name", "is_host",
         "started_at", "ended_at", "participant_count", "average_score",
-        "top_score", "my_score", "my_rank",
+        "top_score", "my_score", "my_rank", "attendance_status",
     }
     assert [item["my_score"] for item in items] == [None, 300]
     assert [item["my_rank"] for item in items] == [None, 2]
+    assert [item["attendance_status"] for item in items] == ["ABSENT", "PLAYED"]
     assert all(item["average_score"] is None and item["top_score"] is None for item in items)
 
     act_as(client, identities["nonmember"])

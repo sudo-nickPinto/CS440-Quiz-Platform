@@ -22,6 +22,7 @@ from app.models.session import (
     SessionParticipant,
 )
 from app.schemas.class_dashboard import (
+    AttendanceStatus,
     ClassDashboardResponse,
     ClassQuizPage,
     ClassQuizSummary,
@@ -38,10 +39,11 @@ from app.schemas.class_dashboard import (
 from app.schemas.quiz import ClassQuizSort
 from app.services.quizzes import list_class_quizzes as list_my_class_quizzes
 from app.services.class_approvals import approval_counts
+from app.services.class_attendance import quiz_author_credits
 from app.services.class_roster import count_join_requests
 from app.services.class_authorization import (
     ClassAccess,
-    require_class_member,
+    require_class_content,
     require_class_organizer,
 )
 from app.services.spreadsheet import safe_cell
@@ -117,7 +119,12 @@ def _session_rows(db: Session, class_id: int, statuses) -> list:
             Result,
             Result.session_participant_id == SessionParticipant.session_participant_id,
         )
-        .where(LiveSession.class_id == class_id, LiveSession.status.in_(statuses))
+        .where(
+            LiveSession.class_id == class_id,
+            LiveSession.status.in_(statuses),
+            # A session the host moved to the trash doesn't count anywhere.
+            LiveSession.deleted_at.is_(None),
+        )
         .group_by(
             LiveSession.session_id,
             LiveSession.status,
@@ -165,10 +172,18 @@ def _session_summaries(
     """Summaries newest first, plus the raw rows for quiz-level averages."""
     rows = _session_rows(db, class_id, statuses)
     mine = _my_results(db, account, [row.session_id for row in rows])
+    credited = (
+        quiz_author_credits(db, class_id, account_id=account.account_id)
+        if rows and LiveSessionStatus.COMPLETED in statuses
+        else set()
+    )
     organizer = _is_organizer(access)
     summaries = []
     for row in rows:
-        my_score, my_rank = mine.get(row.session_id, (None, None))
+        is_host = row.host_id == account.account_id
+        my_score, my_rank = (None, None) if is_host else mine.get(
+            row.session_id, (None, None)
+        )
         summaries.append(
             ClassSessionSummary(
                 session_id=row.session_id,
@@ -176,7 +191,15 @@ def _session_summaries(
                 quiz_title=row.title,
                 status=row.status.value,
                 host_name=row.host_name,
-                is_host=row.host_id == account.account_id,
+                is_host=is_host,
+                attendance_status=(
+                    _attendance_status(
+                        hosted=is_host or (row.session_id, account.account_id) in credited,
+                        played=my_score is not None,
+                    )
+                    if row.status == LiveSessionStatus.COMPLETED
+                    else None
+                ),
                 started_at=_utc(row.started_at or row.created_at),
                 ended_at=_utc(row.ended_at),
                 participant_count=int(row.participant_count),
@@ -281,15 +304,22 @@ def _class_roster(db: Session, class_id: int) -> list:
     ).all()
 
 
+def _attendance_status(*, hosted: bool, played: bool) -> AttendanceStatus:
+    if hosted:
+        return AttendanceStatus.HOSTED
+    return AttendanceStatus.PLAYED if played else AttendanceStatus.ABSENT
+
+
 def _class_scores(
     db: Session, class_id: int
-) -> tuple[list[int], dict[int, dict[int, int]]]:
-    """Completed session ids newest first, and each player's score by session."""
+) -> tuple[list[int], dict[int, dict[int, int]], dict[int, set[int]]]:
+    """Completed session IDs newest first, scores by player, and Hosted credit."""
     # One row per (session, player); a session nobody played still appears
     # once with a null account so it counts toward attendance.
     plays = db.execute(
         select(
             LiveSession.session_id,
+            LiveSession.host_id,
             func.coalesce(LiveSession.started_at, LiveSession.created_at).label(
                 "started_at"
             ),
@@ -307,26 +337,39 @@ def _class_scores(
         .where(
             LiveSession.class_id == class_id,
             LiveSession.status == LiveSessionStatus.COMPLETED,
+            LiveSession.deleted_at.is_(None),
         )
     ).all()
 
     session_times = {row.session_id: row.started_at for row in plays}
     newest_first = sorted(session_times, key=session_times.get, reverse=True)
     scores: dict[int, dict[int, int]] = defaultdict(dict)
+    hosted: dict[int, set[int]] = defaultdict(set)
     for row in plays:
-        if row.account_id is not None:
-            scores[row.account_id][row.session_id] = int(row.total_score or 0)
-    return newest_first, scores
+        hosted[row.host_id].add(row.session_id)
+        if (
+            row.account_id is not None
+            and row.account_id != row.host_id
+            and row.total_score is not None
+        ):
+            scores[row.account_id][row.session_id] = row.total_score
+    for session_id, account_id in quiz_author_credits(db, class_id):
+        if session_id in session_times:
+            hosted[account_id].add(session_id)
+    return newest_first, scores, hosted
 
 
 def _class_students(db: Session, class_id: int) -> list[ClassStudentSummary]:
     """Every active student with their scores across completed class sessions."""
     roster = _class_roster(db, class_id)
-    newest_first, scores = _class_scores(db, class_id)
+    newest_first, scores, hosted = _class_scores(db, class_id)
+    recent_sessions = newest_first[:RECENT_SCORE_COUNT]
 
     students = []
     for row in roster:
         played = scores.get(row.account_id, {})
+        hosted_sessions = hosted.get(row.account_id, set())
+        attendance_sessions = len(newest_first) - len(hosted_sessions)
         total = sum(played.values())
         students.append(
             ClassStudentSummary(
@@ -338,11 +381,16 @@ def _class_students(db: Session, class_id: int) -> list[ClassStudentSummary]:
                 average_score=round(total / len(played), 1) if played else None,
                 total_points=total,
                 attendance_rate=(
-                    round(len(played) / len(newest_first), 3) if newest_first else None
+                    round(len(played) / attendance_sessions, 3)
+                    if attendance_sessions
+                    else None
                 ),
-                recent_scores=[
-                    played.get(session_id)
-                    for session_id in newest_first[:RECENT_SCORE_COUNT]
+                recent_scores=[played.get(session_id) for session_id in recent_sessions],
+                recent_attendance_statuses=[
+                    _attendance_status(
+                        hosted=session_id in hosted_sessions, played=session_id in played
+                    )
+                    for session_id in recent_sessions
                 ],
             )
         )
@@ -393,7 +441,7 @@ def list_class_quizzes(
     sort: QuizSort,
     order: SortOrder,
 ) -> ClassQuizPage:
-    access = require_class_member(db, account, class_id)
+    access = require_class_content(db, account, class_id)
     sessions, rows = _session_summaries(
         db, account, class_id, access, (LiveSessionStatus.COMPLETED,)
     )
@@ -418,7 +466,7 @@ def list_class_sessions(
     order: SortOrder,
     q: str | None = None,
 ) -> ClassSessionPage:
-    access = require_class_member(db, account, class_id)
+    access = require_class_content(db, account, class_id)
     sessions, _ = _session_summaries(
         db, account, class_id, access, (LiveSessionStatus.COMPLETED,)
     )
@@ -440,7 +488,7 @@ def get_class_dashboard(
     account: CurrentAccount,
     class_id: int,
 ) -> ClassDashboardResponse:
-    access = require_class_member(db, account, class_id)
+    access = require_class_content(db, account, class_id)
     organizer = _is_organizer(access)
     completed, rows = _session_summaries(
         db, account, class_id, access, (LiveSessionStatus.COMPLETED,)
@@ -509,7 +557,7 @@ def export_class_grades(
     students = _sort_students(
         _class_students(db, class_id), StudentSort.NAME, SortOrder.ASC
     )
-    _, scores = _class_scores(db, class_id)
+    _, scores, hosted = _class_scores(db, class_id)
 
     output = StringIO(newline="")
     writer = csv.writer(output)
@@ -533,12 +581,17 @@ def export_class_grades(
     )
     for student in students:
         played = scores.get(student.account_id, {})
+        hosted_sessions = hosted.get(student.account_id, set())
         write(
             [
                 student.display_name,
                 student.email,
-                # A blank cell means absent, which is different from scoring 0.
-                *(played.get(session.session_id, "") for session in sessions),
+                *(
+                    "Hosted"
+                    if session.session_id in hosted_sessions
+                    else played.get(session.session_id, "")
+                    for session in sessions
+                ),
                 student.session_count,
                 (
                     round(student.attendance_rate * 100, 1)

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, aliased, selectinload
 
 from app.auth import CurrentAccount
 from app.errors import APIError
-from app.models.classes import ClassMembership, ClassRole, MembershipStatus
+from app.models.classes import Class, ClassMembership, ClassRole, MembershipStatus
 from app.models.quiz import (
     AnswerChoice,
     Question,
@@ -37,6 +37,7 @@ from app.schemas.question_bank import (
     QuestionBankPage,
 )
 from app.schemas.quiz import AnswerChoiceCreate, QuestionCreate
+from app.services.quiz_submissions import commit_quiz_content_edit
 
 CSV_COLUMNS = [
     "question_text", "explanation", "choice_a", "choice_b", "choice_c",
@@ -85,6 +86,7 @@ def _collaborator_quiz_ids(account: CurrentAccount):
     return (
         select(QuizCollaborator.quiz_id)
         .join(source_quiz, source_quiz.quiz_id == QuizCollaborator.quiz_id)
+        .join(Class, Class.class_id == source_quiz.class_id)
         .join(
             ClassMembership,
             (ClassMembership.class_id == source_quiz.class_id)
@@ -94,6 +96,8 @@ def _collaborator_quiz_ids(account: CurrentAccount):
             QuizCollaborator.account_id == account.account_id,
             QuizCollaborator.revoked_at.is_(None),
             ClassMembership.status == MembershipStatus.ACTIVE,
+            source_quiz.deleted_at.is_(None),
+            Class.deleted_at.is_(None),
         )
     )
 
@@ -124,7 +128,13 @@ def _ensure_legacy_snapshots(
         select(Question, Quiz.author_id, Quiz.class_id, Quiz.quiz_id)
         .join(QuizVersion, QuizVersion.quiz_version_id == Question.quiz_version_id)
         .join(Quiz, Quiz.quiz_id == QuizVersion.quiz_id)
-        .where(or_(*conditions), Question.bank_question_id.is_(None))
+        .outerjoin(Class, Class.class_id == Quiz.class_id)
+        .where(
+            or_(*conditions),
+            Question.bank_question_id.is_(None),
+            Quiz.deleted_at.is_(None),
+            or_(Quiz.class_id.is_(None), Class.deleted_at.is_(None)),
+        )
         .options(selectinload(Question.choices))
     ).all()
     for question, owner_id, source_class_id, quiz_id in rows:
@@ -152,6 +162,7 @@ def _visible_condition(
         published_class_quiz_ids = select(Quiz.quiz_id).where(
             Quiz.class_id == class_id,
             Quiz.status == QuizStatus.PUBLISHED,
+            Quiz.deleted_at.is_(None),
         )
         conditions.append(
             QuestionBankItem.source_quiz_id.in_(published_class_quiz_ids)
@@ -223,13 +234,9 @@ def _lock_import_destination(
     quiz_id: int,
 ) -> Quiz:
     """Serialize imports with publishing before choosing a destination version."""
-    from app.services.quizzes import (
-        _lock_class_quiz_for_update,
-        _require_quiz_editor,
-    )
+    from app.services.quizzes import _lock_class_quiz_for_content_write
 
-    quiz = _lock_class_quiz_for_update(db, class_id, quiz_id)
-    _require_quiz_editor(db, account, quiz, lock_access=True)
+    quiz = _lock_class_quiz_for_content_write(db, account, class_id, quiz_id)
     if quiz.status != QuizStatus.DRAFT:
         raise APIError(
             409,
@@ -293,9 +300,10 @@ def add_from_bank(db: Session, account: CurrentAccount, class_id: int, quiz_id: 
         version.questions.append(question)
         db.flush()
         snapshot_question(db, question, owner_id=quiz.author_id, class_id=class_id, quiz_id=quiz_id)
-    quiz.revision += 1
-    quiz.updated_at = datetime.now(UTC).replace(tzinfo=None)
-    db.commit()
+    if pending_questions:
+        quiz.revision += 1
+        quiz.updated_at = datetime.now(UTC).replace(tzinfo=None)
+        commit_quiz_content_edit(db, quiz, account.account_id, quiz.updated_at)
     db.expire_all()
     return _to_response(db, account, _load_readable_quiz(db, account, quiz_id))
 
@@ -398,8 +406,10 @@ def import_csv(db: Session, account: CurrentAccount, class_id: int, quiz_id: int
                 explanation=row.question.explanation,
                 choices_json=[c.model_dump() for c in row.question.choices]))
             saved_only += 1
-    quiz.revision += 1; quiz.updated_at = datetime.now(UTC).replace(tzinfo=None)
-    db.commit(); db.expire_all()
+    quiz.revision += 1
+    quiz.updated_at = datetime.now(UTC).replace(tzinfo=None)
+    commit_quiz_content_edit(db, quiz, account.account_id, quiz.updated_at)
+    db.expire_all()
     return CsvImportResponse(quiz=_to_response(db, account, _load_readable_quiz(db, account, quiz_id)),
         added_to_quiz=len(payload.rows), saved_to_bank_only=saved_only)
 

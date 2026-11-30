@@ -12,6 +12,12 @@ import { useFileDownload } from "../authenticated-demo/useFileDownload";
 import { useAction, useApi, useResource } from "../authenticated-demo/rest";
 import ClassLiveButton from "./ClassLiveButton";
 import {
+  ArchiveClassDialog,
+  ArchivedBanner,
+  SemesterDialog,
+  TrashClassDialog,
+} from "./ClassLifecycle";
+import {
   ADMIN_SECTIONS,
   approvalLabel,
   approvalButton,
@@ -25,6 +31,7 @@ import {
   resolveUserSection,
   rowLink,
   sendForApproval,
+  sessionResultsPath,
   SUBMISSION_FILTERS,
   SUBMISSION_SORTS,
   USER_SECTIONS,
@@ -38,9 +45,11 @@ import {
   ScoreMeter,
 } from "./ReportTable";
 import { ClassStudents } from "./ClassManagement";
+import RejectSubmissionDialog from "./RejectSubmissionDialog";
 import { AddStudentDialog, JoinRequestsTable } from "./StudentRoster";
 import QuestionBankExportDialog from "../authenticated-demo/QuestionBankExportDialog";
 import OptionsMenu from "../authenticated-demo/OptionsMenu";
+import { downloadQuizQuestionsCsv } from "../authenticated-demo/questionBankModel";
 import {
   CLASS_EVENTS,
   SUBMISSION_EVENTS,
@@ -414,7 +423,7 @@ function LayoutToggle({ layout, onChange }) {
 
 const PARTICIPATE_COLUMNS = ["", "", "cl-mid", "cl-wide", "cl-wide", "cl-go-cell"];
 
-// Member view: completed and missed sessions, as cards or list rows.
+// Member view: hosted, played, and missed sessions, as cards or rows.
 function ParticipateTable({ classInfo, layout, onLayoutChange }) {
   const memory = `class:${classInfo.id}:participate`;
   const [page, setPage] = useRemembered(`${memory}:page`, 1);
@@ -430,6 +439,17 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
   );
   const toggle = <LayoutToggle layout={layout} onChange={onLayoutChange} />;
 
+  function participation(session) {
+    const isHost = session.is_host === true;
+    const hosted = isHost || session.attendance_status === "HOSTED";
+    const played = !hosted && session.my_score != null;
+    const report = sessionResultsPath(classInfo.id, session.session_id, {
+      hosted: isHost,
+      canViewClassReport: classInfo.canManage || played,
+    });
+    return { isHost, hosted, played, report };
+  }
+
   if (layout === "list") {
     return (
       <ReportTable
@@ -438,7 +458,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
         noun="session"
         tableClass="cl-rows cl-member-rows"
         columnClasses={PARTICIPATE_COLUMNS}
-        headers={["Rank", "Quiz", "Score", "Host", "Date", ""]}
+        headers={["Rank / Status", "Quiz", "Score", "Host", "Date", ""]}
         emptyTitle="No sessions yet"
         emptyText={
           "When an organizer hosts a quiz here, a Live button appears at " +
@@ -448,11 +468,10 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
         onPageChange={setPage}
         controls={toggle}
         rows={resource.data.items.map((session) => {
-          const played = session.my_score != null;
-          const report =
-            classInfo.canManage || played
-              ? `/app/classes/${classInfo.id}/sessions/${session.session_id}/report`
-              : null;
+          const { isHost, hosted, played, report } = participation(session);
+          const reportLabel = isHost
+            ? "Host results"
+            : classInfo.canManage ? "Session report" : "My results";
           return {
             key: session.session_id,
             text: `${session.quiz_title} ${session.host_name}`,
@@ -465,7 +484,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
                   <small>of {formatScore(session.participant_count)}</small>
                 </span>
               ) : (
-                "Absent"
+                hosted ? "Hosted" : "Absent"
               ),
               <span className="cl-quiz-cell">
                 {report ? (
@@ -498,7 +517,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
               report ? (
                 <GoLink
                   to={report}
-                  label={`${classInfo.canManage ? "Session report" : "My results"} for ${session.quiz_title}`}
+                  label={`${reportLabel} for ${session.quiz_title}`}
                 />
               ) : null,
             ],
@@ -524,11 +543,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
       items={resource.data.items}
       getText={(session) => `${session.quiz_title} ${session.host_name}`}
       renderCard={(session) => {
-        const played = session.my_score != null;
-        const report =
-          classInfo.canManage || played
-            ? `/app/classes/${classInfo.id}/sessions/${session.session_id}/report`
-            : null;
+        const { isHost, hosted, played, report } = participation(session);
         const maxScore = session.top_score ?? best;
         const percentage =
           played && maxScore > 0
@@ -540,9 +555,10 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
             key={session.session_id}
             title={session.quiz_title}
             to={report}
-            status={played ? "Completed" : "Absent"}
+            status={hosted ? "Hosted" : played ? "Completed" : "Absent"}
             headline={
-              played
+              isHost ? "You hosted this session" : hosted
+                ? "You helped create this quiz" : played
                 ? `Rank #${session.my_rank} of ${formatScore(session.participant_count)}`
                 : "Did not participate"
             }
@@ -550,13 +566,15 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
           >
             <p>Hosted by {session.host_name}</p>
             <p>{formatDate(session.started_at)}</p>
-            <p>
-              <strong>
-                {played
-                  ? `${formatScore(session.my_score)} points`
-                  : "No score recorded"}
-              </strong>
-            </p>
+            {!hosted && (
+              <p>
+                <strong>
+                  {played
+                    ? `${formatScore(session.my_score)} points`
+                    : "No score recorded"}
+                </strong>
+              </p>
+            )}
             {played && (
               <span className="qc-progress" aria-hidden="true">
                 <span style={{ width: `${percentage}%` }} />
@@ -594,6 +612,8 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
   const api = useApi();
   const account = useAccount();
   const action = useAction();
+  const navigate = useNavigate();
+  const confirmer = useConfirm();
   const memory = `class:${classInfo.id}:present`;
   const [page, setPage] = useRemembered(`${memory}:page`, 1);
   const [sortKey, setSortKey] = useRemembered(`${memory}:sort`, "recent", {
@@ -628,6 +648,93 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
         return true;
       }),
     );
+  }
+
+  async function duplicateQuiz(quiz) {
+    const copied = await action.run(() =>
+      api(`/classes/${classInfo.id}/quizzes/${quiz.quiz_id}/duplicate`, {
+        method: "POST",
+      }),
+    );
+    if (copied?.quiz) {
+      navigate(`/app/quizzes/${copied.quiz.quiz_id}/edit`, {
+        state: { classId: classInfo.id },
+      });
+    }
+  }
+
+  // The list only has counts, so load the quiz's questions first.
+  async function exportQuestions(quiz) {
+    await action.run(async () => {
+      const detail = await api(`/quizzes/${quiz.quiz_id}`);
+      const questions = [...detail.version.questions].sort(
+        (a, b) => a.question_order - b.question_order,
+      );
+      downloadQuizQuestionsCsv(detail.version.title, questions);
+      return true;
+    });
+  }
+
+  async function archiveQuiz(quiz) {
+    const sure = await confirmer.confirm({
+      label: "Archive quiz",
+      title: `Archive “${quiz.title}”?`,
+      message:
+        "It will no longer be available to edit or host. Past sessions and results stay saved.",
+      confirmLabel: "Archive quiz",
+      cancelLabel: "Keep it",
+    });
+    if (!sure) return;
+    const done = await action.run(async () => {
+      await api(`/quizzes/${quiz.quiz_id}/archive`, { method: "PATCH" });
+      return true;
+    });
+    refresh(done);
+  }
+
+  // The same options as the ⋯ menu on the quiz page; no menu if none apply.
+  function quizOptions(quiz, info) {
+    const options = [
+      info.owner && (
+        <Link key="history" to={`/app/quizzes/${quiz.quiz_id}/reports`}>
+          Hosting history
+        </Link>
+      ),
+      // The server only duplicates for active members of a live class.
+      canSubmit && (
+        <button
+          key="duplicate"
+          type="button"
+          disabled={action.busy}
+          onClick={() => void duplicateQuiz(quiz)}
+        >
+          Duplicate quiz
+        </button>
+      ),
+      quiz.question_count > 0 && (
+        <button
+          key="export"
+          type="button"
+          disabled={action.busy}
+          onClick={() => void exportQuestions(quiz)}
+        >
+          Export questions (CSV)
+        </button>
+      ),
+      info.owner && !info.archived && (
+        <button
+          key="archive"
+          type="button"
+          className="ui-danger"
+          disabled={action.busy}
+          onClick={() => void archiveQuiz(quiz)}
+        >
+          Archive quiz
+        </button>
+      ),
+    ].filter(Boolean);
+    if (options.length === 0) return null;
+    return <OptionsMenu className="cl-quiz-options">{options}</OptionsMenu>;
   }
 
   function describe(quiz) {
@@ -729,6 +836,7 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
     return (
       <>
         <RequestError error={action.error} />
+        <ConfirmDialog confirmer={confirmer} />
         <ReportTable
           {...shared}
           tableClass="cl-rows cl-member-rows"
@@ -763,7 +871,7 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
                 <PeopleTags quiz={quiz} owner={info.owner} />,
                 <span className="cl-dim">{formatScore(quiz.question_count)}</span>,
                 <span className="cl-dim">{formatDate(quiz.updated_at)}</span>,
-                <GoLink to={info.to} label={`Open ${quiz.title}`} />,
+                <div className="cl-quiz-actions">{quizOptions(quiz, info)}</div>,
               ],
             };
           })}
@@ -775,6 +883,7 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
   return (
     <>
       <RequestError error={action.error} />
+      <ConfirmDialog confirmer={confirmer} />
       <CardCollection
         {...shared}
         items={resource.data.items}
@@ -791,10 +900,14 @@ function PresentTable({ classInfo, onApprovalChange, layout, onLayoutChange }) {
               state={{ classId: classInfo.id }}
               wholeCard
               status={status.label}
+              statusKey={status.key}
               archived={archived}
               headline={`${quiz.question_count} ${
                 quiz.question_count === 1 ? "question" : "questions"
               }`}
+              actions={
+                <div className="cl-quiz-actions">{quizOptions(quiz, info)}</div>
+              }
             >
               <PeopleTags quiz={quiz} owner={owner} long />
               <p>Edited {formatDate(quiz.updated_at)}</p>
@@ -814,6 +927,7 @@ const APPROVAL_COLUMNS = ["", "", "cl-wide", "cl-wide", "", "cl-go-cell"];
 function SubmissionsTable({ classInfo, onChange, switcher = null }) {
   const api = useApi();
   const action = useAction();
+  const [rejectingId, setRejectingId] = useState(null);
   const memory = `class:${classInfo.id}:approvals`;
   const [page, setPage] = useRemembered(`${memory}:page`, 1);
   const [sortKey, setSortKey] = useRemembered(`${memory}:sort`, "oldest", {
@@ -923,7 +1037,7 @@ function SubmissionsTable({ classInfo, onChange, switcher = null }) {
                   type="button"
                   className="cl-decide"
                   disabled={action.busy}
-                  onClick={() => void decide(item, "REJECTED")}
+                  onClick={() => setRejectingId(item.submission_id)}
                 >
                   Reject
                 </button>
@@ -954,6 +1068,17 @@ function SubmissionsTable({ classInfo, onChange, switcher = null }) {
           };
         })}
       />
+      {rejectingId != null && (
+        <RejectSubmissionDialog
+          classId={classInfo.id}
+          submissionId={rejectingId}
+          onClose={() => setRejectingId(null)}
+          onRejected={() => {
+            resource.reload();
+            onChange?.();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -1079,7 +1204,15 @@ function ClassWorkspace({ classInfo, onChange }) {
   const [bankOpen, setBankOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState(classInfo.name);
+  // "archive", "trash" or "semester" while that dialog is open.
+  const [lifecycleDialog, setLifecycleDialog] = useState(null);
   const manage = useAction();
+  const navigate = useNavigate();
+
+  function cancelRename() {
+    setNameDraft(classInfo.name);
+    setEditing(false);
+  }
 
   async function saveName(event) {
     event.preventDefault();
@@ -1099,22 +1232,35 @@ function ClassWorkspace({ classInfo, onChange }) {
     if (saved) onChange();
   }
 
-  async function archiveClass() {
-    const confirmed = await confirmer.confirm({
-      label: "Archive class",
-      title: `Archive ${classInfo.name}?`,
-      message:
-        "The class code stops working and no new sessions can start. " +
-        "Reports stay available. There is no restore action yet.",
-      confirmLabel: "Archive class",
-    });
-    if (!confirmed) return;
-
-    const archived = await manage.run(async () => {
-      await api(`/classes/${classInfo.id}/archive`, { method: "POST" });
+  async function lifecycleAction(path) {
+    const done = await manage.run(async () => {
+      await api(`/classes/${classInfo.id}/${path}`, { method: "POST" });
       return true;
     });
-    if (archived) onChange();
+    if (done) setLifecycleDialog(null);
+    return done;
+  }
+
+  async function archiveClass() {
+    if (await lifecycleAction("archive")) onChange();
+  }
+
+  async function unarchiveClass() {
+    const confirmed = await confirmer.confirm({
+      label: "Unarchive class",
+      title: `Unarchive ${classInfo.name}?`,
+      message:
+        "The class becomes active again with a new class code, and students " +
+        "can ask to join. Quizzes and sessions can start again.",
+      confirmLabel: "Unarchive class",
+    });
+    if (confirmed && (await lifecycleAction("unarchive"))) onChange();
+  }
+
+  async function trashClass() {
+    if (await lifecycleAction("trash")) {
+      navigate("/app/classes", { replace: true });
+    }
   }
 
   const adminView = showAdminLayout && view === "admin";
@@ -1153,12 +1299,58 @@ function ClassWorkspace({ classInfo, onChange }) {
     setTimeout(() => setCopied(false), 1600);
   }
 
+  if (classInfo.archived && !showAdminLayout) {
+    return (
+      <section className="cl-page is-archived" aria-labelledby="class-heading">
+        <p>
+          <Link to="/app/classes">← Classes</Link>
+        </p>
+        <h1 id="class-heading">{classInfo.name}</h1>
+        <p>
+          This class is archived. Only its organizers can open quizzes,
+          reports and grades.
+        </p>
+      </section>
+    );
+  }
+
+
   return (
     <section
-      className={`cl-page${adminView ? "" : " is-user-view"}`}
+      className={`cl-page${adminView ? "" : " is-user-view"}${
+        classInfo.archived ? " is-archived" : ""
+      }`}
       aria-labelledby="class-heading"
     >
       <ConfirmDialog confirmer={confirmer} />
+
+      {lifecycleDialog === "archive" && (
+        <ArchiveClassDialog
+          classInfo={classInfo}
+          busy={manage.busy}
+          error={manage.error}
+          onCancel={() => setLifecycleDialog(null)}
+          onConfirm={() => void archiveClass()}
+        />
+      )}
+
+      {lifecycleDialog === "trash" && (
+        <TrashClassDialog
+          classInfo={classInfo}
+          busy={manage.busy}
+          error={manage.error}
+          onCancel={() => setLifecycleDialog(null)}
+          onConfirm={() => void trashClass()}
+        />
+      )}
+
+      {lifecycleDialog === "semester" && (
+        <SemesterDialog
+          classInfo={classInfo}
+          onClose={() => setLifecycleDialog(null)}
+          onChanged={onChange}
+        />
+      )}
 
       <div className="cl-classbar">
         <Link className="cl-button cl-secondary" to="/app/classes">
@@ -1174,6 +1366,12 @@ function ClassWorkspace({ classInfo, onChange }) {
             >
               {classInfo.roleLabel || "Class"}
             </span>
+
+            {classInfo.semester && (
+              <span className="cl-chip cl-chip-semester">
+                {classInfo.semester}
+              </span>
+            )}
 
             {classInfo.canManage && classInfo.code && (
               <button
@@ -1213,10 +1411,7 @@ function ClassWorkspace({ classInfo, onChange }) {
                       event.preventDefault();
                       event.currentTarget.form.requestSubmit();
                     }
-                    if (event.key === "Escape") {
-                      setNameDraft(classInfo.name);
-                      setEditing(false);
-                    }
+                    if (event.key === "Escape") cancelRename();
                   }}
                 />
               </label>
@@ -1232,10 +1427,7 @@ function ClassWorkspace({ classInfo, onChange }) {
                   type="button"
                   className="cl-edit-name"
                   disabled={manage.busy}
-                  onClick={() => {
-                    setNameDraft(classInfo.name);
-                    setEditing(false);
-                  }}
+                  onClick={cancelRename}
                 >
                   Cancel
                 </button>
@@ -1248,7 +1440,7 @@ function ClassWorkspace({ classInfo, onChange }) {
                 <button
                   type="button"
                   className="cl-edit-name"
-                  aria-label={`Edit class name ${classInfo.name}`}
+                  aria-label={`Edit class name for ${classInfo.name}`}
                   title="Edit class name"
                   onClick={() => setEditing(true)}
                 >
@@ -1284,7 +1476,8 @@ function ClassWorkspace({ classInfo, onChange }) {
               {csv.busy ? "Preparing…" : "Export grades"}
             </button>
 
-            {/* Less frequent actions, like the quiz page's ⋯ menu. */}
+            {/* Less frequent actions, like the quiz page's ⋯ menu. Archive
+                is a simple confirm; Move to trash asks for the class name. */}
             <OptionsMenu className="cl-class-options">
               <button
                 type="button"
@@ -1293,16 +1486,41 @@ function ClassWorkspace({ classInfo, onChange }) {
               >
                 Question bank
               </button>
-              {!classInfo.archived && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setLifecycleDialog("semester")}
+              >
+                Semester
+              </button>
+              {classInfo.archived ? (
                 <button
                   type="button"
+                  disabled={manage.busy}
+                  onClick={() => void unarchiveClass()}
+                >
+                  Unarchive class
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
                   className="ui-danger"
                   disabled={manage.busy}
-                  onClick={() => void archiveClass()}
+                  onClick={() => setLifecycleDialog("archive")}
                 >
                   Archive class
                 </button>
               )}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                className="ui-danger"
+                disabled={manage.busy}
+                onClick={() => setLifecycleDialog("trash")}
+              >
+                Move to trash
+              </button>
             </OptionsMenu>
           </div>
         )}
@@ -1354,10 +1572,16 @@ function ClassWorkspace({ classInfo, onChange }) {
       <ClassLiveButton classId={classInfo.id} />
 
       {classInfo.archived && (
-        <p className="cl-section-note">This class is archived.</p>
+        <ArchivedBanner
+          classInfo={classInfo}
+          busy={manage.busy}
+          onUnarchive={() => void unarchiveClass()}
+        />
       )}
 
-      <RequestError error={csv.error || manage.error} />
+      <RequestError
+        error={lifecycleDialog ? csv.error : csv.error || manage.error}
+      />
 
       <div className="cl-section-tabs">
         <div role="group" aria-label="Class sections">
