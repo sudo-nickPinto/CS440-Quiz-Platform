@@ -1023,17 +1023,17 @@
   }
 }
 
-/* Lift the name so its letters start level with the buttons' top edge
-   (the line box adds about 5px above the capitals). */
+/* Lift the name a little so its capitals start level with the top of
+   "← Classes" (the line box adds about 5px above them). */
 @media (min-width: 901px) {
   .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) > .cl-class-title {
-    margin-top: -5px;
+    margin-top: -2px;
   }
 }
 
 @media (min-width: 901px) {
   .qp .cl-classbar.cl-head > .cl-class-title {
-    margin-top: -5px;
+    margin-top: -2px;
   }
 }
 
@@ -1442,6 +1442,12 @@
 
 .qp .cl-head.is-editing .cl-rename {
   row-gap: 4px;
+}
+
+@media (min-width: 1100px) {
+  .qp .cl-classbar.cl-head.is-editing .cl-rename {
+    row-gap: 1px;
+  }
 }
 
 .qp .cl-page .cl-head.is-editing .cl-rename-actions button.cl-edit-name {
