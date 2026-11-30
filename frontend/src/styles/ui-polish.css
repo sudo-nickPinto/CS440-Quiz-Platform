@@ -894,23 +894,6 @@
   }
 }
 
-/* Small laptops and tablets: role · semester · code gets the second row
-   to itself; the buttons and the switch take a third. */
-@media (min-width: 901px) and (max-width: 1299px) {
-  .qp .cl-classbar.cl-head {
-    grid-template-areas:
-      "back title title title"
-      ".    meta meta meta"
-      ".    actions actions aside";
-    row-gap: 6px;
-  }
-
-  .qp .cl-classbar.cl-head > .cl-actions {
-    justify-self: start;
-  }
-}
-
-
 /* ---------- Class header: one row on wide screens ---------- */
 
 /* "← Classes", the name, the buttons and the Admin | User switch share one
@@ -918,8 +901,9 @@
    tags fill exactly the buttons' height: the name's top lines up with the
    buttons' top and the tags' bottom with their bottom. A name too long to
    fit ends in "…" before the buttons (the full name shows on hover).
-   Reports and the student view (no switch) do this from 901px; the class
-   page with its switch from 1300px, below which the name gets its own row. */
+   Every layout does this from 901px: on narrower laptops the name just
+   ends in "…" sooner instead of the buttons dropping to a row of their
+   own. */
 @media (min-width: 901px) {
   .qp .cl-classbar.cl-head:not(:has(> .cl-view-switch)) {
     grid-template-areas:
@@ -930,7 +914,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-classbar.cl-head {
     grid-template-areas:
       "back title actions aside"
@@ -980,7 +964,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-classbar.cl-head > *,
   .qp .cl-classbar.cl-head .cl-actions {
     align-self: stretch;
@@ -1033,7 +1017,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-page .cl-classbar.cl-head button.cl-edit-name.cl-head-edit {
     margin-left: 0;
   }
@@ -1047,7 +1031,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-classbar.cl-head > .cl-class-title {
     margin-top: -5px;
   }
@@ -1062,7 +1046,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-classbar.cl-head > p.cl-head-meta {
     position: relative;
     top: 4px;
@@ -1086,7 +1070,7 @@
   }
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 901px) {
   .qp .cl-classbar.cl-head > .cl-class-title {
     margin-bottom: -4px;
   }
@@ -1443,4 +1427,229 @@
   text-decoration-color: var(--orange-deep);
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
+}
+
+/* ---------- Class header: renaming the class ---------- */
+
+/* While the name is being edited, role · semester · code steps aside and
+   Save / Cancel take its place under the name, so the header keeps its
+   height and the buttons keep their size. A name that wraps to a second
+   line adds room under the first row instead of stretching the buttons:
+   the extra row is 1fr, so only it grows to fit the longer name. */
+.qp .cl-classbar.cl-head.is-editing > .cl-head-meta {
+  display: none;
+}
+
+.qp .cl-head.is-editing .cl-rename {
+  row-gap: 4px;
+}
+
+.qp .cl-page .cl-head.is-editing .cl-rename-actions button.cl-edit-name {
+  padding: 2px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head.is-editing {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "back title actions aside"
+      "back title actions aside"
+      ".    title .       .    ";
+  }
+
+  .qp .cl-classbar.cl-head.is-editing:not(:has(> .cl-view-switch)) {
+    grid-template-areas:
+      "back title actions"
+      "back title actions"
+      ".    title .      ";
+  }
+
+  .qp .cl-head.is-editing .cl-rename textarea {
+    line-height: 1.05;
+  }
+}
+
+/* ---------- Class header on small laptops ---------- */
+
+/* The class header is one row from 1100px; reports and the student view
+   (no Admin | User switch) from 901px. role · semester · code
+   stays on one line (a wrapped line made the row taller and stretched the
+   buttons); if it runs out of room the code ends in "…". */
+@media (min-width: 901px) {
+  .qp .cl-classbar.cl-head > p.cl-head-meta {
+    flex-wrap: nowrap;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .qp .cl-classbar.cl-head > p.cl-head-meta > * {
+    flex: none;
+  }
+
+  .qp .cl-classbar.cl-head > p.cl-head-meta > :last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Below 1280px the buttons, the switch and "← Classes" get a little
+   smaller, so the name keeps room before it ends in "…". */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .qp .cl-classbar.cl-head > a.cl-button.cl-head-back {
+    padding-inline: 14px;
+    font-size: 12px;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions {
+    gap: 8px;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions > button {
+    padding-inline: 14px;
+    font-size: 15px;
+  }
+
+  .qp .cl-classbar.cl-head .cl-actions > .cl-class-options > summary {
+    width: 42px;
+  }
+
+  .qp .cl-classbar.cl-head > .cl-view-switch > span {
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .qp .cl-classbar.cl-head > .cl-view-switch button {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .qp .cl-classbar.cl-head > p.cl-head-meta {
+    font-size: 11px;
+  }
+}
+
+/* 901-1099px: the class page (with its Admin | User switch) has too many
+   buttons for one row; a shortened name would hide the class code. It uses
+   the phone layout instead: "← Classes" and the switch on top, then the
+   name, role · semester · code, and the buttons. These undo the one-row
+   rules above for that range. */
+@media (min-width: 901px) and (max-width: 1099px) {
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch),
+  .qp .cl-page .cl-classbar.cl-head.is-editing:has(> .cl-view-switch) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    grid-template-areas:
+      "back aside"
+      "title title"
+      "meta meta"
+      "actions actions";
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 16px 16px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > a.cl-button.cl-head-back {
+    justify-self: start;
+    align-self: stretch;
+    min-height: 0;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > .cl-class-title {
+    align-self: auto;
+    margin: 0;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-title-row:not(form) {
+    display: block;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-title-row:not(form) h1 {
+    display: inline;
+    overflow: visible;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-rename textarea {
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.2;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) button.cl-edit-name.cl-head-edit {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    margin-left: 12px;
+    font-size: 15px;
+    vertical-align: 6px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > p.cl-head-meta {
+    position: static;
+    align-self: auto;
+    flex-wrap: wrap;
+    margin-left: -16px;
+    clip-path: inset(-6px -6px -6px 16px);
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > p.cl-head-meta > *::before {
+    width: 16px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > p.cl-head-meta > :last-child {
+    overflow: visible;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > .cl-actions {
+    justify-self: stretch;
+    align-self: auto;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-actions > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-actions > .cl-class-options {
+    display: grid;
+    align-self: stretch;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) .cl-actions > .cl-class-options > summary {
+    display: grid;
+    align-self: stretch;
+    min-height: 40px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > .cl-view-switch {
+    align-self: auto;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > .cl-view-switch > span {
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .qp .cl-page .cl-classbar.cl-head:has(> .cl-view-switch) > .cl-view-switch button {
+    min-height: 0;
+    padding: 5px 12px;
+    font-size: 11px;
+  }
 }
