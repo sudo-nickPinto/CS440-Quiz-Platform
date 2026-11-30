@@ -83,7 +83,10 @@ class LiveHub:
         self._host_away_since: dict[int, datetime] = {}
         self._reaper: asyncio.Task | None = None
         # Roster updates (_announce_roster) go out one at a time per session.
+        # A session's lock lives while it has sockets or updates waiting for or
+        # holding it (_roster_pending); see _drop_roster_lock_if_idle.
         self._roster_locks: dict[int, asyncio.Lock] = {}
+        self._roster_pending: dict[int, int] = {}
         self._roster_tasks: set[asyncio.Task] = set()
 
     # Database -----------------------------------------------------------
@@ -139,7 +142,7 @@ class LiveHub:
         del connections[conn.account.account_id]
         if not connections:
             del self._sessions[conn.session_id]
-            self._roster_locks.pop(conn.session_id, None)
+            self._drop_roster_lock_if_idle(conn.session_id)
         if conn.role == "host" and not self.host_connected(conn.session_id):
             await self.cancel_countdown(conn.session_id)
             self._host_away_since[conn.session_id] = _utc_now()
@@ -295,16 +298,36 @@ class LiveHub:
         a join overlapping).
         """
         lock = self._roster_locks.setdefault(session_id, asyncio.Lock())
-        async with lock:
-            count = await self.run_db(active_participant_count, session_id)
-            await self.broadcast(
-                session_id, {**event, "participant_count": count}, role="host"
-            )
-            await self.broadcast(
-                session_id,
-                {"type": "participant_count", "participant_count": count},
-                role="participant",
-            )
+        self._roster_pending[session_id] = self._roster_pending.get(session_id, 0) + 1
+        try:
+            async with lock:
+                count = await self.run_db(active_participant_count, session_id)
+                await self.broadcast(
+                    session_id, {**event, "participant_count": count}, role="host"
+                )
+                await self.broadcast(
+                    session_id,
+                    {"type": "participant_count", "participant_count": count},
+                    role="participant",
+                )
+        finally:
+            remaining = self._roster_pending[session_id] - 1
+            if remaining:
+                self._roster_pending[session_id] = remaining
+            else:
+                del self._roster_pending[session_id]
+                self._drop_roster_lock_if_idle(session_id)
+
+    def _drop_roster_lock_if_idle(self, session_id: int) -> None:
+        """Forget a session's roster lock once nothing can use it.
+
+        Dropping it while an update still holds it would let the next update
+        make a second lock and run alongside the first, so a stale count could
+        land after a newer one (the last socket leaving mid-update, then a
+        reconnect and a join).
+        """
+        if session_id not in self._sessions and session_id not in self._roster_pending:
+            self._roster_locks.pop(session_id, None)
 
     async def after_answer(self, session_id: int, session_question_id: int) -> None:
         """Hook run after every committed answer, from WebSocket or REST."""
@@ -356,6 +379,7 @@ class LiveHub:
         """Send everyone their final view, then close every socket with 1000."""
         await self.cancel_countdown(session_id)
         connections = self._sessions.pop(session_id, {})
+        self._drop_roster_lock_if_idle(session_id)
         self._host_away_since.pop(session_id, None)
         await asyncio.gather(
             *(

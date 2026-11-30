@@ -528,3 +528,62 @@ def test_a_late_leave_update_cannot_undo_a_newer_join(live) -> None:
             2,
         )
         assert receive_soon(alice) == {"type": "participant_count", "participant_count": 2}
+
+
+def test_last_socket_leaving_mid_update_keeps_the_roster_lock(live, monkeypatch) -> None:
+    """The update that is still running when the room empties keeps its lock.
+
+    Otherwise the next join gets a fresh lock, sends its newer count first, and
+    the paused update then lands with the older one (review on #201).
+    """
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import anyio
+
+    client, people = live
+    session = make_session(client, people)
+    sid = session["session_id"]
+    hub = client.app.state.live_hub
+    join(client, people["alice"], session["join_code"])
+
+    # Hold the first count read (1) until the test lets it go.
+    paused, release = threading.Event(), threading.Event()
+    real_run_db = hub.run_db
+
+    async def run_db(fn, *args, **kwargs):
+        result = await real_run_db(fn, *args, **kwargs)
+        if fn.__name__ == "active_participant_count" and not paused.is_set():
+            paused.set()
+            await anyio.to_thread.run_sync(lambda: release.wait(10))
+        return result
+
+    monkeypatch.setattr(hub, "run_db", run_db)
+
+    with lobby(client, sid) as host:
+        authed(host, "host")
+        client.portal.start_task_soon(
+            hub._announce_roster,
+            sid,
+            {"type": "participant_joined", "session_participant_id": 0, "display_name": "Alice"},
+        )
+        assert paused.wait(5)
+    assert sid not in hub._sessions  # the last socket has gone, mid-update
+
+    with lobby(client, sid) as host, ThreadPoolExecutor(1) as pool:
+        authed(host, "host")
+        # The join's announcement runs as a background task, which the test
+        # client waits for, so post it from another thread.
+        joining = pool.submit(join, client, people["bob"], session["join_code"])
+        deadline = time.monotonic() + 5
+        while not (joining.done() or hub._roster_pending.get(sid) == 2):
+            assert time.monotonic() < deadline, "Bob's update never queued"
+            time.sleep(0.01)
+
+        release.set()
+        joining.result(timeout=10)
+        counts = [receive_soon(host)["participant_count"] for _ in range(2)]
+        assert counts == [1, 2]  # the stale update first, never after
+
+    assert sid not in hub._roster_locks and sid not in hub._roster_pending
