@@ -21,6 +21,7 @@ from app.models import (
     MembershipStatus,
     Question,
     Quiz,
+    QuizCollaborator,
     QuizVersion,
     Response,
     Result,
@@ -285,6 +286,27 @@ def quiz_url(data) -> str:
 
 def student_url(data, name: str) -> str:
     return f"/classes/{data['class_id']}/students/{data['ids'][name]}/results"
+
+
+def test_legacy_collaboration_uses_grant_dates_at_session_completion(reports) -> None:
+    client, identities, data = reports
+    with client.app.state.database.session_factory() as db:
+        db.add(QuizCollaborator(
+            quiz_id=data["quiz_id"],
+            account_id=data["ids"]["member"],
+            shared_by_id=data["ids"]["owner"],
+            created_at=BASE_TIME + timedelta(minutes=5),
+            revoked_at=BASE_TIME + timedelta(hours=1),
+            revoked_by_id=data["ids"]["owner"],
+        ))
+        db.commit()
+
+    act_as(client, identities["member"])
+    response = client.get(f"/classes/{data['class_id']}/sessions")
+    assert response.status_code == 200
+    assert {
+        row["session_id"]: row["attendance_status"] for row in response.json()["items"]
+    } == {data["first"]: "HOSTED", data["second"]: "ABSENT"}
 
 
 # Session report

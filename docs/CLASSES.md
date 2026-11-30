@@ -83,7 +83,7 @@ Every number below comes from the class's **completed** sessions (`live_session.
 
 - **Members never see classmates' scores.** For them the class-wide fields come back null.
 - **Who counts as a student:** active members with the `MEMBER` role. Organizers aren't graded.
-- **Attendance** is sessions played divided by the class's completed sessions.
+- **Attendance** is sessions played divided by eligible completed sessions. The denominator excludes sessions the student ran and sessions they sat out as the quiz owner or as a collaborator at completion. Those sessions show **Hosted** in Reports and the gradebook. Quiz authors who joined follow the same attendance rules as other players.
 - **Report links:** the per-session report (`/app/results/host/:id`) is limited to the host and Admins, the same rule as before classes. A co-organizer who didn't host sees "Hosted by …" instead of a link.
 
 **Class average formula.** Used by the dashboard, the Students tab and the student report:

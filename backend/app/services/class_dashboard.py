@@ -39,6 +39,7 @@ from app.schemas.class_dashboard import (
 from app.schemas.quiz import ClassQuizSort
 from app.services.quizzes import list_class_quizzes as list_my_class_quizzes
 from app.services.class_approvals import approval_counts
+from app.services.class_attendance import quiz_author_credits
 from app.services.class_roster import count_join_requests
 from app.services.class_authorization import (
     ClassAccess,
@@ -171,6 +172,11 @@ def _session_summaries(
     """Summaries newest first, plus the raw rows for quiz-level averages."""
     rows = _session_rows(db, class_id, statuses)
     mine = _my_results(db, account, [row.session_id for row in rows])
+    credited = (
+        quiz_author_credits(db, class_id, account_id=account.account_id)
+        if rows and LiveSessionStatus.COMPLETED in statuses
+        else set()
+    )
     organizer = _is_organizer(access)
     summaries = []
     for row in rows:
@@ -186,6 +192,14 @@ def _session_summaries(
                 status=row.status.value,
                 host_name=row.host_name,
                 is_host=is_host,
+                attendance_status=(
+                    _attendance_status(
+                        hosted=is_host or (row.session_id, account.account_id) in credited,
+                        played=my_score is not None,
+                    )
+                    if row.status == LiveSessionStatus.COMPLETED
+                    else None
+                ),
                 started_at=_utc(row.started_at or row.created_at),
                 ended_at=_utc(row.ended_at),
                 participant_count=int(row.participant_count),
@@ -299,7 +313,7 @@ def _attendance_status(*, hosted: bool, played: bool) -> AttendanceStatus:
 def _class_scores(
     db: Session, class_id: int
 ) -> tuple[list[int], dict[int, dict[int, int]], dict[int, set[int]]]:
-    """Completed session IDs newest first, scores by player, and sessions by host."""
+    """Completed session IDs newest first, scores by player, and Hosted credit."""
     # One row per (session, player); a session nobody played still appears
     # once with a null account so it counts toward attendance.
     plays = db.execute(
@@ -339,6 +353,9 @@ def _class_scores(
             and row.total_score is not None
         ):
             scores[row.account_id][row.session_id] = row.total_score
+    for session_id, account_id in quiz_author_credits(db, class_id):
+        if session_id in session_times:
+            hosted[account_id].add(session_id)
     return newest_first, scores, hosted
 
 

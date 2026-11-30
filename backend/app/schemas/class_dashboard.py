@@ -102,6 +102,12 @@ class ClassQuizSummary(BaseModel):
     last_top_score: int | None
 
 
+class AttendanceStatus(str, Enum):
+    HOSTED = "HOSTED"
+    PLAYED = "PLAYED"
+    ABSENT = "ABSENT"
+
+
 class ClassSessionSummary(BaseModel):
     session_id: int
     quiz_id: int
@@ -109,6 +115,8 @@ class ClassSessionSummary(BaseModel):
     status: str
     host_name: str
     is_host: bool
+    # The viewer's attendance credit for a completed session.
+    attendance_status: AttendanceStatus | None = None
     started_at: datetime | None
     ended_at: datetime | None
     participant_count: int
@@ -120,12 +128,6 @@ class ClassSessionSummary(BaseModel):
     my_rank: int | None
 
 
-class AttendanceStatus(str, Enum):
-    HOSTED = "HOSTED"
-    PLAYED = "PLAYED"
-    ABSENT = "ABSENT"
-
-
 class ClassStudentSummary(BaseModel):
     account_id: int
     display_name: str
@@ -134,7 +136,7 @@ class ClassStudentSummary(BaseModel):
     session_count: int
     average_score: float | None
     total_points: int
-    # Share of completed sessions this student played, excluding sessions they hosted.
+    # Share of completed sessions this student played, excluding Hosted credit.
     attendance_rate: float | None
     # Both lists use the same order, with the newest completed session first.
     recent_scores: list[int | None]

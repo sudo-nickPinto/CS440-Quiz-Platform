@@ -76,8 +76,10 @@ export default function SubmissionPreviewPage() {
         {canEdit && (
           <Link
             className="cl-button"
-            to={`/app/quizzes/${quizId}/edit`}
-            state={canSendBack ? { returnSubmissionId: Number(submissionId) } : undefined}
+            to={{
+              pathname: `/app/quizzes/${quizId}/edit`,
+              search: canSendBack ? `?returnSubmission=${Number(submissionId)}` : "",
+            }}
           >
             Edit quiz
           </Link>

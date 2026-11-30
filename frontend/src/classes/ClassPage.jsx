@@ -440,13 +440,14 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
   const toggle = <LayoutToggle layout={layout} onChange={onLayoutChange} />;
 
   function participation(session) {
-    const hosted = session.is_host === true;
+    const isHost = session.is_host === true;
+    const hosted = isHost || session.attendance_status === "HOSTED";
     const played = !hosted && session.my_score != null;
     const report = sessionResultsPath(classInfo.id, session.session_id, {
-      hosted,
+      hosted: isHost,
       canViewClassReport: classInfo.canManage || played,
     });
-    return { hosted, played, report };
+    return { isHost, hosted, played, report };
   }
 
   if (layout === "list") {
@@ -467,8 +468,8 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
         onPageChange={setPage}
         controls={toggle}
         rows={resource.data.items.map((session) => {
-          const { hosted, played, report } = participation(session);
-          const reportLabel = hosted
+          const { isHost, hosted, played, report } = participation(session);
+          const reportLabel = isHost
             ? "Host results"
             : classInfo.canManage ? "Session report" : "My results";
           return {
@@ -542,7 +543,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
       items={resource.data.items}
       getText={(session) => `${session.quiz_title} ${session.host_name}`}
       renderCard={(session) => {
-        const { hosted, played, report } = participation(session);
+        const { isHost, hosted, played, report } = participation(session);
         const maxScore = session.top_score ?? best;
         const percentage =
           played && maxScore > 0
@@ -556,7 +557,8 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
             to={report}
             status={hosted ? "Hosted" : played ? "Completed" : "Absent"}
             headline={
-              hosted ? "You hosted this session" : played
+              isHost ? "You hosted this session" : hosted
+                ? "You helped create this quiz" : played
                 ? `Rank #${session.my_rank} of ${formatScore(session.participant_count)}`
                 : "Did not participate"
             }

@@ -62,22 +62,30 @@ test("an organizer edit withdraws a submitted snapshot and the owner can resubmi
   // Keep the first organizer tab on the queue. Watch it update while the
   // second tab uses the quiz editor, without reloading the queue.
   const preview = await queue.context().newPage();
-  const editorSocket = watchSocket(preview, `/ws/quizzes/${quiz.quiz_id}`);
   await preview.goto(previewPath);
   await expect(preview.getByRole("heading", { name: submittedTitle })).toBeVisible();
   await expect(preview.getByText(prompt, { exact: true })).toBeVisible();
-  await preview.getByRole("link", { name: "Edit quiz" }).click();
-  await expect(preview).toHaveURL(new RegExp(`${quizPage(quiz)}/edit$`));
+  const editLink = preview.getByRole("link", { name: "Edit quiz" });
+  const editorPath = `${quizPage(quiz)}/edit?returnSubmission=${previewPath.split("/").pop()}`;
+  await expect(editLink).toHaveAttribute("href", editorPath);
+
+  // Opening the link in another tab starts without the preview's router state.
+  const editor = await queue.context().newPage();
+  const editorSocket = watchSocket(editor, `/ws/quizzes/${quiz.quiz_id}`);
+  await editor.goto(editorPath);
   await editorSocket({ type: "quiz_editor_state" });
-  await expect(button(preview, /Send for approval/)).toHaveCount(0);
-  await preview.getByRole("textbox", { name: "Quiz title" }).fill(editedTitle);
-  await button(preview, "Send back to student").click();
-  await expect(preview).toHaveURL((url) =>
+  await expect(button(editor, "Send back to student")).toBeVisible();
+  await editor.reload();
+  await expect(button(editor, "Send back to student")).toBeVisible();
+  await expect(button(editor, /Send for approval/)).toHaveCount(0);
+  await editor.getByRole("textbox", { name: "Quiz title" }).fill(editedTitle);
+  await button(editor, "Send back to student").click();
+  await expect(editor).toHaveURL((url) =>
     url.pathname === `/app${classPath}` &&
       url.searchParams.get("view") === "admin" &&
       url.searchParams.get("section") === "Approvals"
   );
-  await expect(preview.getByText("Nothing to review")).toBeVisible();
+  await expect(editor.getByText("Nothing to review")).toBeVisible();
 
   await notification({ type: "submission_changed", action: "withdrawn", quiz_id: quiz.quiz_id, status: "WITHDRAWN" });
   await expect(queue.getByText("Nothing to review")).toBeVisible();
@@ -184,6 +192,9 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   const hosted = await approvedQuiz(course, owner, "Student-hosted round", historicalQuestion);
   const played = await approvedQuiz(course, organizer, "Zero-point round", "Which choice earns a point?");
   const missed = await approvedQuiz(course, organizer, "Missed round", "Which round did the student miss?");
+  await course.rest(organizer, "POST", `${classPath}/quizzes/${played.quiz_id}/collaborators`, {
+    email: accounts[collaborator].email,
+  });
   const student = await newAccountPage(owner);
   const reviewer = await newAccountPage(organizer);
   const coeditor = await newAccountPage(collaborator);
@@ -197,6 +208,16 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   await finishSession({
     host: reviewer, player: coeditor, quiz: missed, prompt: "Which round did the student miss?", answer: "Correct choice",
   });
+
+  await coeditor.goto(`/app${classPath}?view=user&section=Reports`);
+  const creditRow = coeditor.getByRole("row", { name: /Zero-point round/ });
+  await expect(creditRow.getByRole("cell", { name: "Hosted", exact: true })).toBeVisible();
+  await expect(creditRow.getByRole("link")).toHaveCount(0);
+  await button(coeditor, "Cards").click();
+  const creditCard = coeditor.getByRole("article").filter({ hasText: "Zero-point round" });
+  await expect(creditCard.getByText("Hosted", { exact: true })).toBeVisible();
+  await expect(creditCard.getByText("You helped create this quiz")).toBeVisible();
+  await expect(creditCard.getByRole("link")).toHaveCount(0);
 
   await student.goto(`${quizPage(hosted)}/edit`);
   await student.getByRole("textbox", { name: "Question 1 text" }).fill(revisedQuestion);
