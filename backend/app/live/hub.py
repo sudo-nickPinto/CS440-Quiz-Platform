@@ -267,7 +267,7 @@ class LiveHub:
         display_name: str,
         avatar_key: str | None = None,
     ) -> None:
-        """Hook run after a committed REST join; tells the host (§4)."""
+        """Hook run after a committed REST join; tells everyone in the room (§4)."""
         try:
             participant_count = await self.run_db(active_participant_count, session_id)
             await self.broadcast(
@@ -279,7 +279,6 @@ class LiveHub:
                     "avatar_key": avatar_key,
                     "participant_count": participant_count,
                 },
-                role="host",
             )
         except Exception:
             logger.exception("Join hook failed for session %s", session_id)
@@ -357,7 +356,7 @@ class LiveHub:
         )
 
     async def participant_left(self, conn: LiveConnection, left: ParticipantLeft) -> None:
-        """Close the leaver's socket, then tell the host (§4)."""
+        """Close the leaver's socket, then tell everyone left in the room (§4)."""
         if left.participant_count == 0:
             await self.cancel_countdown(conn.session_id)
         connections = self._sessions.get(conn.session_id, {})
@@ -372,7 +371,6 @@ class LiveHub:
                 "display_name": left.display_name,
                 "participant_count": left.participant_count,
             },
-            role="host",
         )
 
     async def evict_class_member(
@@ -421,7 +419,6 @@ class LiveHub:
                         "display_name": left.display_name,
                         "participant_count": left.participant_count,
                     },
-                    role="host",
                 )
                 if open_question_id is not None:
                     # Same as after an answer: new progress, maybe close now.

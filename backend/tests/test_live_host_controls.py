@@ -433,3 +433,30 @@ def test_results_rest_rejects_outsiders_and_unfinished_sessions(live) -> None:
     response = client.get(f"/sessions/{sid}/results")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "class_not_found"
+
+
+def test_players_in_the_lobby_see_the_count_change(live) -> None:
+    client, people = live
+    session = make_session(client, people)
+    sid = session["session_id"]
+    join(client, people["alice"], session["join_code"])
+    alice_cm, alice, state = connect(client, sid, "alice")
+    assert state["participant_count"] == 1
+
+    # Bob joins: Alice's lobby goes to 2 without reconnecting.
+    join(client, people["bob"], session["join_code"])
+    joined = alice.receive_json()
+    assert (joined["type"], joined["display_name"], joined["participant_count"]) == (
+        "participant_joined",
+        "Bob",
+        2,
+    )
+
+    # Bob leaves: back to 1.
+    bob_cm, bob, _ = connect(client, sid, "bob")
+    bob.send_json({"type": "leave", "request_id": "bye"})
+    assert bob.receive_json() == {"type": "ack", "request_id": "bye"}
+    bob_cm.__exit__(None, None, None)
+    left = alice.receive_json()
+    assert (left["type"], left["participant_count"]) == ("participant_left", 1)
+    alice_cm.__exit__(None, None, None)
