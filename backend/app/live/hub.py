@@ -82,6 +82,12 @@ class LiveHub:
         # When each live session was last seen without a host socket (§5).
         self._host_away_since: dict[int, datetime] = {}
         self._reaper: asyncio.Task | None = None
+        # Roster updates (_announce_roster) go out one at a time per session.
+        # A session's lock lives while it has sockets or updates waiting for or
+        # holding it (_roster_pending); see _drop_roster_lock_if_idle.
+        self._roster_locks: dict[int, asyncio.Lock] = {}
+        self._roster_pending: dict[int, int] = {}
+        self._roster_tasks: set[asyncio.Task] = set()
 
     # Database -----------------------------------------------------------
 
@@ -136,6 +142,7 @@ class LiveHub:
         del connections[conn.account.account_id]
         if not connections:
             del self._sessions[conn.session_id]
+            self._drop_roster_lock_if_idle(conn.session_id)
         if conn.role == "host" and not self.host_connected(conn.session_id):
             await self.cancel_countdown(conn.session_id)
             self._host_away_since[conn.session_id] = _utc_now()
@@ -267,22 +274,60 @@ class LiveHub:
         display_name: str,
         avatar_key: str | None = None,
     ) -> None:
-        """Hook run after a committed REST join; tells the host (§4)."""
+        """Hook run after a committed REST join; tells the room (§4)."""
         try:
-            participant_count = await self.run_db(active_participant_count, session_id)
-            await self.broadcast(
+            await self._announce_roster(
                 session_id,
                 {
                     "type": "participant_joined",
                     "session_participant_id": session_participant_id,
                     "display_name": display_name,
                     "avatar_key": avatar_key,
-                    "participant_count": participant_count,
                 },
-                role="host",
             )
         except Exception:
             logger.exception("Join hook failed for session %s", session_id)
+
+    async def _announce_roster(self, session_id: int, event: dict) -> None:
+        """Tell the room someone joined or left (§4).
+
+        The host gets the roster event; players get only the new count
+        (participant_count), never other players' names or ids. The count is
+        read when the update is sent, one update at a time per session, so a
+        slow update can't follow a newer one with an older count (a leave and
+        a join overlapping).
+        """
+        lock = self._roster_locks.setdefault(session_id, asyncio.Lock())
+        self._roster_pending[session_id] = self._roster_pending.get(session_id, 0) + 1
+        try:
+            async with lock:
+                count = await self.run_db(active_participant_count, session_id)
+                await self.broadcast(
+                    session_id, {**event, "participant_count": count}, role="host"
+                )
+                await self.broadcast(
+                    session_id,
+                    {"type": "participant_count", "participant_count": count},
+                    role="participant",
+                )
+        finally:
+            remaining = self._roster_pending[session_id] - 1
+            if remaining:
+                self._roster_pending[session_id] = remaining
+            else:
+                del self._roster_pending[session_id]
+                self._drop_roster_lock_if_idle(session_id)
+
+    def _drop_roster_lock_if_idle(self, session_id: int) -> None:
+        """Forget a session's roster lock once nothing can use it.
+
+        Dropping it while an update still holds it would let the next update
+        make a second lock and run alongside the first, so a stale count could
+        land after a newer one (the last socket leaving mid-update, then a
+        reconnect and a join).
+        """
+        if session_id not in self._sessions and session_id not in self._roster_pending:
+            self._roster_locks.pop(session_id, None)
 
     async def after_answer(self, session_id: int, session_question_id: int) -> None:
         """Hook run after every committed answer, from WebSocket or REST."""
@@ -334,6 +379,7 @@ class LiveHub:
         """Send everyone their final view, then close every socket with 1000."""
         await self.cancel_countdown(session_id)
         connections = self._sessions.pop(session_id, {})
+        self._drop_roster_lock_if_idle(session_id)
         self._host_away_since.pop(session_id, None)
         await asyncio.gather(
             *(
@@ -357,23 +403,28 @@ class LiveHub:
         )
 
     async def participant_left(self, conn: LiveConnection, left: ParticipantLeft) -> None:
-        """Close the leaver's socket, then tell the host (§4)."""
+        """Close the leaver's socket, then tell the room (§4)."""
         if left.participant_count == 0:
             await self.cancel_countdown(conn.session_id)
         connections = self._sessions.get(conn.session_id, {})
         if connections.get(conn.account.account_id) is conn:
             del connections[conn.account.account_id]
         await self._finish(conn, None, reason="left")
-        await self.broadcast(
-            conn.session_id,
-            {
-                "type": "participant_left",
-                "session_participant_id": left.session_participant_id,
-                "display_name": left.display_name,
-                "participant_count": left.participant_count,
-            },
-            role="host",
+        # This runs in the leaver's socket handler, which is cancelled once
+        # that socket closes; the room's update must not go down with it.
+        task = asyncio.create_task(
+            self._announce_roster(
+                conn.session_id,
+                {
+                    "type": "participant_left",
+                    "session_participant_id": left.session_participant_id,
+                    "display_name": left.display_name,
+                },
+            )
         )
+        self._roster_tasks.add(task)
+        task.add_done_callback(self._roster_tasks.discard)
+        await asyncio.shield(task)
 
     async def evict_class_member(
         self,
@@ -413,15 +464,13 @@ class LiveHub:
                 left, open_question_id = departure
                 if left.participant_count == 0:
                     await self.cancel_countdown(session_id)
-                await self.broadcast(
+                await self._announce_roster(
                     session_id,
                     {
                         "type": "participant_left",
                         "session_participant_id": left.session_participant_id,
                         "display_name": left.display_name,
-                        "participant_count": left.participant_count,
                     },
-                    role="host",
                 )
                 if open_question_id is not None:
                     # Same as after an answer: new progress, maybe close now.

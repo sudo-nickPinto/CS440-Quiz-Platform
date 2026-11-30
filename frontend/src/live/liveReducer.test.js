@@ -122,6 +122,21 @@ describe('liveReducer', () => {
     expect(state.participantCount).toBe(1)
   })
 
+  it('takes the newest player count from participant_count, for any role', () => {
+    const count = (n) => ({ type: 'participant_count', participant_count: n })
+    // A player's lobby: no roster, just the number.
+    let state = apply(snapshot({ participant_count: 1 }), count(2), count(3))
+    expect(state.participantCount).toBe(3)
+    expect(state.participants).toEqual([])
+    // The host: a late leave said 1, the count that follows it says 2.
+    state = apply(
+      snapshot({ role: 'host', participant_count: 2 }),
+      { type: 'participant_left', session_participant_id: 1, display_name: 'Ann', participant_count: 1 },
+      count(2),
+    )
+    expect(state.participantCount).toBe(2)
+  })
+
   it('tracks the host connection for participants', () => {
     const state = apply(snapshot(), { type: 'host_status', connected: false })
     expect(state.hostConnected).toBe(false)
