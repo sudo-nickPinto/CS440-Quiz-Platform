@@ -36,10 +36,13 @@ export default function RequestError({ error, retry }) {
     return (
       <div className="cl-state qp-missing" role="alert">
         <h2>{error.status === 404 ? 'Not found' : 'Access unavailable'}</h2>
+        {/* The server's reason ("Submission not found.") is the most
+            specific; the generic line covers responses without one. */}
         <p>
-          {error.status === 404
-            ? 'This page may have been moved to the trash or never existed.'
-            : 'You do not have permission to view this page.'}
+          {error.message ||
+            (error.status === 404
+              ? 'This page may have been moved to the trash or never existed.'
+              : 'You do not have permission to view this page.')}
         </p>
         <Link to="/app/classes">Back to classes</Link>
       </div>
