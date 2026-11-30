@@ -1427,3 +1427,20 @@
     min-width: 0;
   }
 }
+
+/* Session leaderboard: in a class, an organizer's player names link to the
+   student's report and look like the plain names. */
+.qp .rr a.rr-name-link {
+  justify-self: start;
+  max-width: 100%;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.qp .rr a.rr-name-link:hover,
+.qp .rr a.rr-name-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--orange-deep);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}

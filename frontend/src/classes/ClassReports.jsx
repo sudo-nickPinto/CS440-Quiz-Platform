@@ -111,7 +111,7 @@ function ExcelButton({ file, path, name }) {
   );
 }
 
-function SessionReport({ report, classId, onCorrected, refreshing }) {
+function SessionReport({ report, classId, canManage, onCorrected, refreshing }) {
   const backTo = `/app/classes/${classId}`;
 
   /*
@@ -129,6 +129,14 @@ function SessionReport({ report, classId, onCorrected, refreshing }) {
         exportLabel="Export Excel"
         onCorrected={onCorrected}
         refreshing={refreshing}
+        personLink={
+          canManage
+            ? (player) =>
+                player.account_id
+                  ? `/app/classes/${classId}/students/${player.account_id}/report`
+                  : null
+            : null
+        }
       />
     );
   }
@@ -157,6 +165,9 @@ export function ClassSessionReportPage() {
   const resource = useResource(
     valid ? `/classes/${classId}/sessions/${sessionId}/results` : null,
   );
+  // Only organizers can open student reports.
+  const classInfo = useClassResource(valid ? classId : null);
+  const canManage = classInfo.status === "ready" && classInfo.data.canManage;
 
   return (
     <ReportRequest valid={valid} resource={resource}>
@@ -164,6 +175,7 @@ export function ClassSessionReportPage() {
         <SessionReport
           report={report}
           classId={classId}
+          canManage={canManage}
           onCorrected={resource.refresh}
           refreshing={resource.refreshing}
         />

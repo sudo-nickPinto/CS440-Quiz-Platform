@@ -588,6 +588,7 @@ export function HostResults({
   exportLabel = "Export CSV",
   onCorrected,
   refreshing = false,
+  personLink = null,
 }) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -754,7 +755,20 @@ export function HostResults({
             >
               <summary>
                 <span className="rr-rank">{p.rank}</span>
-                <strong className="rr-name">{p.name}</strong>
+                {/* In a class, organizers can open a player's student
+                    report from their name, as on the Students tab. */}
+                {personLink?.(p) ? (
+                  <Link
+                    className="rr-name rr-name-link"
+                    to={personLink(p)}
+                    title={`Open ${p.name}'s report`}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {p.name}
+                  </Link>
+                ) : (
+                  <strong className="rr-name">{p.name}</strong>
+                )}
 
                 <span className="rr-strip">
                   {p.answers.map((answer, i) => (

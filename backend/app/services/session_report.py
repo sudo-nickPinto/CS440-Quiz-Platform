@@ -239,6 +239,17 @@ def build_session_report(
         if viewer_id is None or row.session_participant_id == viewer_id
     ]
 
+    # Account ids let the class report link each name to the student's
+    # report.
+    account_ids = dict(
+        db.execute(
+            select(
+                SessionParticipant.session_participant_id,
+                SessionParticipant.account_id,
+            ).where(SessionParticipant.session_id == session_id)
+        ).all()
+    )
+
     for row in standings:
         answers = []
 
@@ -279,6 +290,7 @@ def build_session_report(
         report["players"].append(
             {
                 "id": row.session_participant_id,
+                "account_id": account_ids.get(row.session_participant_id),
                 "name": row.display_name,
                 "rank": row.final_rank,
                 "points": row.total_score,
