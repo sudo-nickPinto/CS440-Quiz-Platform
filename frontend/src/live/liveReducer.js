@@ -68,6 +68,11 @@ function onServerMessage(state, message) {
         participants: upsertParticipant(state.participants, message),
       }
 
+    // Everyone gets this; it's the newest count, even after the roster
+    // events above (which only the host gets).
+    case 'participant_count':
+      return { ...state, participantCount: message.participant_count }
+
     case 'participant_left':
       return {
         ...state,
