@@ -171,6 +171,7 @@ def get_final_results_route(
     the top 5, the same cut as the live session_ended event.
     """
     results, viewer_participant_id = get_final_results(db, account, session_id)
+    db.commit()  # release the connection before the response; see sessions._announce_join
     if viewer_participant_id is None:
         return results
     return participant_final_view(results, viewer_participant_id)
@@ -186,12 +187,14 @@ def session_report_route(
 ) -> dict:
     response.headers["Cache-Control"] = "no-store"
 
-    return get_session_report(
+    report = get_session_report(
         db,
         account,
         session_id,
         personal=personal,
     )
+    db.commit()  # release the connection before the response; see sessions._announce_join
+    return report
 
 
 @router.post(

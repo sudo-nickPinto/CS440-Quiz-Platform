@@ -246,6 +246,17 @@ async function runSession(game) {
   await host.end()
   const final = await until(host, (s) => s.final && s.connection === 'ended', 'host final')
   playing = await finals
+
+  // The final screen comes over the socket, but reopening the quiz and
+  // "See your answers" load these two pages, and a room does that at once.
+  playing = await everyone('results page (HTTP)', playing, async (person) => {
+    const results = await rest(person, 'GET', `/sessions/${sid}/results`)
+    if (!results?.me) throw new Error('results without the student\'s own row')
+  })
+  playing = await everyone('own answers page (HTTP)', playing, async (person) => {
+    const report = await rest(person, 'GET', `/sessions/${sid}/report?personal=true`)
+    if (!report?.players?.length) throw new Error('report without the student\'s answers')
+  })
   return { final, stillPlaying: playing.length }
 }
 
@@ -277,7 +288,7 @@ function report({ final, stillPlaying }, totalMs) {
   console.log(`Students who finished: ${stillPlaying}/${STUDENTS}   Final leaderboard rows: ${standings}   Total time: ${ms(totalMs)}`)
   for (const [step, message] of firstError) console.log(`  first error in "${step}": ${message}`)
   const passed = failed === 0 && stillPlaying === STUDENTS && standings === STUDENTS
-  console.log(passed ? '\nPASS: every student joined, answered every question and got the results.' : '\nFAIL: see the failed column and errors above.')
+  console.log(passed ? '\nPASS: every student joined, answered every question, got the results and opened both results pages.' : '\nFAIL: see the failed column and errors above.')
   return passed
 }
 
