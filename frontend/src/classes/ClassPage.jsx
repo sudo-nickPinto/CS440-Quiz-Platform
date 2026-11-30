@@ -1350,7 +1350,7 @@ function ClassWorkspace({ classInfo, onChange }) {
       {/* Header: back link and view switch on top, the name on a row of
           its own (full width), then role · semester · code as one quiet
           line with the actions on its right. */}
-      <div className="cl-classbar cl-head">
+      <div className={`cl-classbar cl-head${editing ? " is-editing" : ""}`}>
         <Link className="cl-button cl-secondary cl-head-back" to="/app/classes">
           <span aria-hidden="true">←</span> Classes
         </Link>
