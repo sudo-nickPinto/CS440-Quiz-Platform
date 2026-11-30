@@ -19,6 +19,7 @@ import {
   correctionRequest,
 } from "./sessionCorrections";
 import "./session-results.css";
+import { formatDateTime } from "../formatDate";
 
 const LABEL = {
   correct: "Correct",
@@ -136,9 +137,7 @@ function Title({ report, host, children, backTo, backLabel }) {
         <h1>{report.quiz_title}</h1>
         <p>
           Hosted by {report.host_name} ·{" "}
-          {report.ended_at
-            ? new Date(report.ended_at).toLocaleString()
-            : "Session ended"}
+          {formatDateTime(report.ended_at, "Session ended")}
         </p>
       </div>
 
@@ -589,6 +588,7 @@ export function HostResults({
   exportLabel = "Export CSV",
   onCorrected,
   refreshing = false,
+  personLink = null,
 }) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -755,7 +755,20 @@ export function HostResults({
             >
               <summary>
                 <span className="rr-rank">{p.rank}</span>
-                <strong className="rr-name">{p.name}</strong>
+                {/* In a class, organizers can open a player's student
+                    report from their name, as on the Students tab. */}
+                {personLink?.(p) ? (
+                  <Link
+                    className="rr-name rr-name-link"
+                    to={personLink(p)}
+                    title={`Open ${p.name}'s report`}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {p.name}
+                  </Link>
+                ) : (
+                  <strong className="rr-name">{p.name}</strong>
+                )}
 
                 <span className="rr-strip">
                   {p.answers.map((answer, i) => (
@@ -901,9 +914,7 @@ export function ParticipantResults({ report, backTo, backLabel }) {
             <h1>{report.quiz_title}</h1>
             <p>
               Hosted by <b>{report.host_name}</b> ·{" "}
-              {report.ended_at
-                ? new Date(report.ended_at).toLocaleString()
-                : "Session ended"}
+              {formatDateTime(report.ended_at, "Session ended")}
             </p>
           </div>
 

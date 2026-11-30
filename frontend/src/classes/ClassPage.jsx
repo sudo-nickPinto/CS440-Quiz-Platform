@@ -49,6 +49,7 @@ import RejectSubmissionDialog from "./RejectSubmissionDialog";
 import { AddStudentDialog, JoinRequestsTable } from "./StudentRoster";
 import QuestionBankExportDialog from "../authenticated-demo/QuestionBankExportDialog";
 import OptionsMenu from "../authenticated-demo/OptionsMenu";
+import { formatDateTime } from "../formatDate";
 import { downloadQuizQuestionsCsv } from "../authenticated-demo/questionBankModel";
 import {
   CLASS_EVENTS,
@@ -122,7 +123,7 @@ function CardCollection({
           </span>
           <input
             type="search"
-            placeholder={`Search this page of ${caption.toLowerCase()}…`}
+            placeholder={`Search ${caption.toLowerCase()}…`}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -184,20 +185,8 @@ function CardCollection({
 
 const PRESENTATION_COLUMNS = ["", "", "cl-num", "", "cl-top-col", "cl-go-cell"];
 
-const SESSION_DAY = new Intl.DateTimeFormat(undefined, {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-});
-const SESSION_TIME = new Intl.DateTimeFormat(undefined, {
-  hour: "numeric",
-  minute: "2-digit",
-});
-
 function sessionWhen(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return `${SESSION_DAY.format(date)} · ${SESSION_TIME.format(date)}`;
+  return formatDateTime(value);
 }
 
 // The presentations of one quiz, as rows under its opened Presentations row.
@@ -476,7 +465,11 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
             key: session.session_id,
             text: `${session.quiz_title} ${session.host_name}`,
             to: report,
-            leadClass: `cl-rank-lead${played ? "" : " is-none"}`,
+            // A 0-point game shows its rank on a plain tile, not the orange
+            // "win" tile ("#1 of 1" with no points isn't a win).
+            leadClass: `cl-rank-lead${played ? "" : " is-none"}${
+              played && !(Number(session.my_score) > 0) ? " is-zero" : ""
+            }`,
             cells: [
               played ? (
                 <span className="cl-rank-block">
@@ -1305,7 +1298,9 @@ function ClassWorkspace({ classInfo, onChange }) {
         <p>
           <Link to="/app/classes">← Classes</Link>
         </p>
-        <h1 id="class-heading">{classInfo.name}</h1>
+        <h1 id="class-heading" title={classInfo.name}>
+                {classInfo.name}
+              </h1>
         <p>
           This class is archived. Only its organizers can open quizzes,
           reports and grades.
@@ -1352,40 +1347,15 @@ function ClassWorkspace({ classInfo, onChange }) {
         />
       )}
 
-      <div className="cl-classbar">
-        <Link className="cl-button cl-secondary" to="/app/classes">
-          ← Classes
+      {/* Header: back link and view switch on top, the name on a row of
+          its own (full width), then role · semester · code as one quiet
+          line with the actions on its right. */}
+      <div className="cl-classbar cl-head">
+        <Link className="cl-button cl-secondary cl-head-back" to="/app/classes">
+          <span aria-hidden="true">←</span> Classes
         </Link>
 
         <div className="cl-class-title">
-          <p className="cl-eyebrow">
-            <span
-              className={`cl-chip${
-                classInfo.canManage ? "" : " cl-chip-member"
-              }`}
-            >
-              {classInfo.roleLabel || "Class"}
-            </span>
-
-            {classInfo.semester && (
-              <span className="cl-chip cl-chip-semester">
-                {classInfo.semester}
-              </span>
-            )}
-
-            {classInfo.canManage && classInfo.code && (
-              <button
-                type="button"
-                className="cl-code-chip"
-                onClick={copyCode}
-                aria-label={`Copy class code ${classInfo.code}`}
-              >
-                {copied ? "Copied" : `Code ${classInfo.code}`}
-                <span aria-hidden="true"> ⧉</span>
-              </button>
-            )}
-          </p>
-
           {editing ? (
             // Same place, font and size as the heading, so nothing around
             // it moves. Enter saves, Escape cancels.
@@ -1435,21 +1405,47 @@ function ClassWorkspace({ classInfo, onChange }) {
             </form>
           ) : (
             <div className="cl-title-row">
-              <h1 id="class-heading">{classInfo.name}</h1>
+              {/* Inline, so the pencil follows the last word. */}
+              <h1 id="class-heading" title={classInfo.name}>
+                {classInfo.name}
+              </h1>
               {adminView && !classInfo.archived && (
                 <button
                   type="button"
-                  className="cl-edit-name"
+                  className="cl-edit-name cl-head-edit"
                   aria-label={`Edit class name for ${classInfo.name}`}
                   title="Edit class name"
                   onClick={() => setEditing(true)}
                 >
-                  ✎ Edit
+                  ✎
                 </button>
               )}
             </div>
           )}
         </div>
+
+        <p className="cl-head-meta">
+          <span className={classInfo.canManage ? "is-role" : "is-role is-member"}>
+            {classInfo.roleLabel || "Class"}
+          </span>
+          {classInfo.semester && <span>{classInfo.semester}</span>}
+          {classInfo.canManage && classInfo.code && (
+            <button
+              type="button"
+              className="cl-head-code"
+              onClick={copyCode}
+              aria-label={`Copy class code ${classInfo.code}`}
+              title="Copy class code"
+            >
+              {copied ? "Copied ✓" : (
+                <>
+                  Code <b>{classInfo.code}</b>
+                  <span aria-hidden="true"> ⧉</span>
+                </>
+              )}
+            </button>
+          )}
+        </p>
 
         {adminView && (
           <div className="cl-actions">

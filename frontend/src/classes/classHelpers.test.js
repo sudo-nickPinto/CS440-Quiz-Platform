@@ -218,6 +218,7 @@ describe("scoreMark", () => {
     expect(scoreMark(500, 500)).toBe("hi");
     expect(scoreMark(499, 500)).toBe("lo");
     expect(scoreMark(10, null)).toBe("hi");
+    expect(scoreMark(0, 0)).toBe("lo");
   });
 });
 
@@ -245,7 +246,7 @@ describe("presentStatus", () => {
   it("shows Approved only while the approved version is the current one", () => {
     expect(presentStatus({ status: "PUBLISHED", approval_status: "APPROVED" }).label).toBe("Approved");
     expect(presentStatus({ status: "DRAFT", approval_status: "APPROVED" }).label).toBe("Draft");
-    expect(presentStatus({ status: "PUBLISHED", approval_status: "PENDING" }).label).toBe("Draft");
+    expect(presentStatus({ status: "PUBLISHED", approval_status: "PENDING" }).label).toBe("Pending");
     expect(presentStatus({ status: "DRAFT", approval_status: null }).label).toBe("Draft");
     expect(presentStatus({ status: "ARCHIVED", approval_status: "APPROVED" }).label).toBe("Archived");
   });
@@ -400,5 +401,24 @@ describe("opensRow / rowLink", () => {
     row.onClick(click());
     row.onClick(click({}, { tagName: "BUTTON" }));
     expect(to).toEqual(["/app/classes/4/sessions/7/report"]);
+  });
+});
+
+describe("shortName", () => {
+  it("keeps course codes", async () => {
+    const { shortName } = await import("./classHelpers");
+    expect(shortName("CS 216 Data Structures")).toBe("CS 216");
+  });
+
+  it("keeps a short first word", async () => {
+    const { shortName } = await import("./classHelpers");
+    expect(shortName("Archive Test")).toBe("ARCHIVE");
+  });
+
+  it("uses initials instead of cutting a long word", async () => {
+    const { shortName } = await import("./classHelpers");
+    expect(
+      shortName("Introduction to Computer Science Principles and Object-Oriented Programming"),
+    ).toBe("ICSPO");
   });
 });

@@ -6,6 +6,8 @@ import Auth0ProviderWithNavigate from './Auth0ProviderWithNavigate.jsx'
 import { hasRequiredAppConfig } from './app-config.js'
 import './index.css'
 import './styles/theme.css'
+// Last, so the UI polish fixes win over the older sheets.
+import './styles/ui-polish.css'
 
 const authConfigured = hasRequiredAppConfig(import.meta.env)
 

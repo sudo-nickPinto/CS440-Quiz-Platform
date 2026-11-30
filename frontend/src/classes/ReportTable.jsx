@@ -56,7 +56,7 @@ export function ReportTable({
           </span>
           <input
             type="search"
-            placeholder={`Search this page of ${caption.toLowerCase()}…`}
+            placeholder={`Search ${caption.toLowerCase()}…`}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />

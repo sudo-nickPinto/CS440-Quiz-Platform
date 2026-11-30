@@ -1737,48 +1737,52 @@ export function QuizViewer() {
           <p>Your instructor edited this quiz. Review the changes before sending it for approval again.</p>
         </div>
       )}
-      <div className="qe-bar">
+      {/* Header, laid out like the class page's: back link (and Add
+          collaborator) on top, the full-width title, then one quiet line
+          of facts. The strip under it is the timeline and the buttons. */}
+      <header className="qv-head">
         <Link
-          className="qe-back"
+          className="qe-back cl-head-back"
           to={classPagePath(fromClass ?? quiz.class_id)}
         >
-          <span aria-hidden="true">←</span>
-          <span className="qe-back-word">Class</span>
-          <span className="ui-sr">Back to class</span>
+          <span aria-hidden="true">←</span> Class
         </Link>
 
-        <div className="qe-titlebox qv-titlebox">
-          <div className="qv-titleline">
-            <h1 id="quiz-title" className="qv-title">
-              {quiz.version.title}
-            </h1>
-            <span
-              className={"qe-pill qv-pill" + (approved ? " is-saved" : "")}
-            >
-              {stateLabel} · v{quiz.version.version_number}
-            </span>
-          </div>
+        {canShare && (
+          <AddCollaboratorCell onOpen={() => setSharing(true)} />
+        )}
+
+        <div className="qv-head-title">
+          <h1 id="quiz-title" className="qv-title">
+            {quiz.version.title}
+          </h1>
           {quiz.version.description && (
             <p className="qv-description">{quiz.version.description}</p>
           )}
         </div>
 
-        {canShare && (
-          <AddCollaboratorCell onOpen={() => setSharing(true)} />
-        )}
-      </div>
+        <p className="cl-head-meta qv-head-meta">
+          {/* The timeline already says where an owner's quiz is; the
+              pill is for everyone else, and for Rejected / Archived. */}
+          {(!flow.visible ||
+            stateLabel === "Rejected" ||
+            stateLabel === "Archived") && (
+            <span className={approved ? "is-role is-member" : "is-role"}>
+              {stateLabel}
+            </span>
+          )}
+          <span>Version {quiz.version.version_number}</span>
+          <span>{plural(questions.length, "question")}</span>
+          <span>{clock(totalTime)} total</span>
+          <QuizCredits quiz={quiz} accountId={account.account_id} />
+        </p>
+      </header>
 
       {sharing && (
         <QuizCollaboratorDialog quiz={quiz} onClose={() => setSharing(false)} />
       )}
 
       <div className="qv-strip">
-        <p className="qv-facts">
-          <b>{plural(questions.length, "question")}</b>
-          <span>{clock(totalTime)} total</span>
-          <QuizCredits quiz={quiz} accountId={account.account_id} />
-        </p>
-
         <QuizFlowTrack flow={flow} />
 
         <div className="qv-actions">
@@ -1942,12 +1946,14 @@ export function QuizViewer() {
                   </ul>
                 </div>
 
-                <div className="qv-explanation">
-                  <span className="qe-eyebrow">Answer explanation</span>
-                  <p className={question.explanation ? "" : "qv-none"}>
-                    {question.explanation || "No explanation was provided."}
-                  </p>
-                </div>
+                {/* Only when there is one; an empty box on every question
+                    was noise. */}
+                {question.explanation && (
+                  <div className="qv-explanation">
+                    <span className="qe-eyebrow">Answer explanation</span>
+                    <p>{question.explanation}</p>
+                  </div>
+                )}
               </article>
             </div>
           );

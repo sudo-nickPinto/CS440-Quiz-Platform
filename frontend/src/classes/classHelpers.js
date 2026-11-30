@@ -4,7 +4,18 @@
 export function shortName(name) {
   const course = name.match(/^\s*([A-Za-z]{2,5})[\s-]?(\d{2,4}[A-Za-z]?)\b/);
   if (course) return `${course[1]} ${course[2]}`.toUpperCase();
-  return name.trim().split(/\s+/)[0].slice(0, 8).toUpperCase();
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  // A short first word reads well on its own ("ARCHIVE"); a long one would
+  // be cut mid-word ("INTRODUC"), so use the initials of the main words.
+  if (words[0].length <= 8) return words[0].toUpperCase();
+  const minor = new Set(["a", "an", "and", "&", "for", "in", "of", "on", "the", "to"]);
+  const initials = words
+    .filter((word) => !minor.has(word.toLowerCase()))
+    .map((word) => word.match(/[A-Za-z0-9]/)?.[0] ?? "")
+    .join("")
+    .slice(0, 5);
+  return (initials.length >= 2 ? initials : words[0]).toUpperCase();
 }
 
 export function copyText(text) {
@@ -205,6 +216,10 @@ export function presentStatus(quiz) {
     return { key: "withdrawn", label: "Sent back" };
   }
   if (quiz.approval_status === "WITHDRAWN") return { key: "withdrawn", label: "Withdrawn" };
+  // Sent and waiting: "Draft" next to "Withdraw request" read as unsent.
+  if (quiz.status === "PUBLISHED" && quiz.approval_status === "PENDING") {
+    return { key: "pending", label: "Pending" };
+  }
   if (quiz.status === "PUBLISHED" && quiz.approval_status === "APPROVED") {
     return { key: "approved", label: "Approved" };
   }
@@ -309,6 +324,9 @@ export function formatAttendanceRate(rate) {
 // presentation's class average, otherwise "lo".
 export function scoreMark(score, average) {
   if (score === null || score === undefined) return "miss";
+  // No points is never "at or above average", even when everyone else in
+  // that presentation also scored 0.
+  if (Number(score) <= 0) return "lo";
   if (average === null || average === undefined) return "hi";
   return score >= average ? "hi" : "lo";
 }

@@ -67,8 +67,11 @@ export default function ClassesPage() {
       if (filter === "member") return !item.canManage && !item.archived;
       return true;
     })
-    // Always alphabetical; the list is short and people scan it by name.
-    .sort((a, b) => a.name.localeCompare(b.name));
+    // Alphabetical, people scan it by name; archived classes go last.
+    .sort(
+      (a, b) =>
+        Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name),
+    );
 
   function togglePanel(nextPanel) {
     setPanel((current) => (current === nextPanel ? null : nextPanel));
@@ -144,7 +147,10 @@ export default function ClassesPage() {
           Classes
           {ready && (
             <small>
-              {classes.filter((item) => item.canManage).length} managed ·{" "}
+              {/* "0 managed" means nothing to students; show it to faculty. */}
+              {canCreateClass || classes.some((item) => item.canManage)
+                ? `${classes.filter((item) => item.canManage).length} managed · `
+                : ""}
               {classes.filter((item) => !item.canManage).length} joined
             </small>
           )}
@@ -200,6 +206,7 @@ export default function ClassesPage() {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
+              placeholder="Class name, e.g. CS 216 Data Structures"
               maxLength={100}
               required
               disabled={action.busy}

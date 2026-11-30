@@ -176,9 +176,8 @@ async function finishSession({ host, player, quiz, prompt, answer }) {
   await button(host, /Start quiz/).click();
   await expect(host.getByRole("heading", { name: prompt, exact: true })).toBeVisible();
   await button(player, new RegExp(answer)).click();
+  // Finish quiz ends the session directly; no second confirmation.
   await button(host, /Finish quiz/).click();
-  const confirm = host.getByRole("dialog", { name: "That was the last question." });
-  await button(confirm, "End session").click();
   await expect(host.getByRole("heading", { name: "Final results" })).toBeVisible();
   await expect(player.getByText("Quiz complete", { exact: true })).toBeVisible();
   await completion({ type: "session_ended", reason: "COMPLETED" });
@@ -234,14 +233,13 @@ test("live results differentiate Hosted, zero-point Played, and Absent and retai
   await reviewer.goto(reportPath);
   const summary = reviewer.getByRole("region", { name: "Report summary" });
   await expect(summary.getByText("50%", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Sessions played", { exact: true }).locator("..")).toHaveText("Sessions played1");
-  await expect(summary.getByText("Eligible sessions", { exact: true }).locator("..")).toHaveText("Eligible sessions2");
+  await expect(summary.getByText("Played 1 of 2 sessions", { exact: true })).toBeVisible();
 
   const hostRow = reviewer.getByRole("row", { name: /Student-hosted round/ });
   await expect(hostRow.getByRole("cell", { name: "Hosted", exact: true })).toBeVisible();
   const playedRow = reviewer.getByRole("row", { name: /Zero-point round/ });
   await expect(playedRow.getByRole("cell", { name: "Played", exact: true })).toBeVisible();
-  await expect(playedRow.getByRole("cell", { name: "0", exact: true })).toHaveCount(2);
+  await expect(playedRow).toContainText(/\b0 of \d+ correct/);
   const missedRow = reviewer.getByRole("row", { name: /Missed round/ });
   await expect(missedRow.getByRole("cell", { name: "Absent", exact: true })).toBeVisible();
   await expect(missedRow.getByRole("link")).toHaveCount(0);
