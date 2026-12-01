@@ -14,7 +14,7 @@ export default function RequestError({ error, retry }) {
     return (
       <div className="qp-error" role="alert">
         <p>
-          This account has been deactivated. Contact an Admin if you think
+          This account has been deactivated. Contact your professor if you think
           this is a mistake.
         </p>
         <button
