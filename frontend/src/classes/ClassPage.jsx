@@ -1535,7 +1535,7 @@ function ClassWorkspace({ classInfo, onChange }) {
               aria-pressed={view === "admin"}
               onClick={() => changeView("admin")}
             >
-              Admin
+              Professor
             </button>
 
             <button
@@ -1543,7 +1543,7 @@ function ClassWorkspace({ classInfo, onChange }) {
               aria-pressed={view === "user"}
               onClick={() => changeView("user")}
             >
-              User
+              Student
             </button>
           </div>
         )}

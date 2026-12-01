@@ -34,7 +34,7 @@ export default function AccountDisabledScreen() {
             ) : (
               'This account'
             )}{' '}
-            can't use the quiz app right now. Contact an Admin if you think
+            can't use the quiz app right now. Contact your professor if you think
             this is a mistake.
           </p>
 
