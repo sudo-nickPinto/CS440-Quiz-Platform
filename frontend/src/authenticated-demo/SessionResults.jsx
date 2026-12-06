@@ -19,6 +19,7 @@ import {
   correctionRequest,
 } from "./sessionCorrections";
 import "./session-results.css";
+import { LockIcon, LockedNotice, ResultsLockButton } from "./ResultsLock";
 import { formatDateTime } from "../formatDate";
 
 const LABEL = {
@@ -633,17 +634,29 @@ export function HostResults({
   return (
     <div className="rr" style={{ "--q": report.questions.length }}>
       <Title report={report} host backTo={backTo} backLabel={backLabel}>
-        <button
-          type="button"
-          className="rr-button orange"
-          disabled={file.busy}
-          onClick={() => void file.download(exportPath, exportName)}
-        >
-          {file.busy ? "Preparing…" : exportLabel}
-        </button>
+        <span className="rl-title-actions">
+          {report.can_lock_results && report.class_id && (
+            <ResultsLockButton
+              className="rr-button"
+              classId={report.class_id}
+              quizId={report.quiz_id}
+              locked={report.results_locked}
+              onChange={onCorrected}
+            />
+          )}
+          <button
+            type="button"
+            className="rr-button orange"
+            disabled={file.busy}
+            onClick={() => void file.download(exportPath, exportName)}
+          >
+            {file.busy ? "Preparing…" : exportLabel}
+          </button>
+        </span>
       </Title>
 
       <RequestError error={file.error} />
+      {report.results_locked && <LockedNotice />}
       <RescoreNotice report={report} />
 
       <div className="rr-summary">
@@ -805,12 +818,86 @@ export function HostResults({
   );
 }
 
+// A locked quiz: the server sent only the score, so show the score card
+// and say why the questions aren't there.
+function LockedParticipantResults({ report, player, backTo, backLabel }) {
+  return (
+    <div className="rr rr-me rr-me-locked">
+      <nav className="rr-crumbs" aria-label="Breadcrumb">
+        <Link className="rr-crumb-back" to={backTo || "/app/classes"}>
+          ← {backLabel || "Classes"}
+        </Link>
+        <div className="rr-trail">
+          <span>Classes /</span>
+          <span>Results /</span>
+          <b>{report.quiz_title}</b>
+        </div>
+      </nav>
+
+      <div className="rr-me-content">
+        <section className="rr-band rl-band" aria-label="Report card">
+          <div className="rr-band-title">
+            <h1>{report.quiz_title}</h1>
+            <p>
+              Hosted by <b>{report.host_name}</b> ·{" "}
+              {formatDateTime(report.ended_at, "Session ended")}
+            </p>
+          </div>
+
+          <div className="rr-bstat">
+            <b>
+              {fmt(player.points)}
+              <small>pts</small>
+            </b>
+            <span>Speed points</span>
+          </div>
+
+          <div className="rr-bstat">
+            <b>
+              {player.correct}
+              <small>/ {report.played_count}</small>
+            </b>
+            <span>Correct</span>
+          </div>
+
+          <div className="rr-bstat">
+            <span className="rr-rank-tag">
+              #{player.rank} <small>of {report.total_participants}</small>
+            </span>
+            <span>Your rank</span>
+          </div>
+        </section>
+
+        <section className="rl-locked-panel" aria-labelledby="rl-locked-title">
+          <LockIcon />
+          <h2 id="rl-locked-title">Results are locked</h2>
+          <p>
+            Your instructor locked this quiz. You can see your score, but the
+            questions, answers and explanations stay hidden.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export function ParticipantResults({ report, backTo, backLabel }) {
   const [params, setParams] = useSearchParams();
   const player = report.players[0];
 
   if (!player) {
     return <p className="rr-padding">No saved individual result was found.</p>;
+  }
+
+  if (report.results_locked) {
+    return (
+      <LockedParticipantResults
+        report={report}
+        player={player}
+        backTo={backTo}
+        backLabel={backLabel}
+      />
+    );
   }
 
   const selected = Math.max(

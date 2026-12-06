@@ -22,6 +22,11 @@ from app.models import (
 from app.schemas.results import FinalResults
 from app.services.session_end import get_final_results
 from app.services.session_corrections import can_correct_session
+from app.services.results_lock import (
+    can_lock_results,
+    quiz_results_locked,
+    scores_only,
+)
 from app.services.spreadsheet import safe_cell
 
 
@@ -53,6 +58,7 @@ def get_session_report(
     session = db.get(LiveSession, session_id)
     report = build_session_report(db, session, final, viewer_id)
     report["can_correct"] = can_correct_session(db, account, session)
+    report["can_lock_results"] = can_lock_results(db, account, session.class_id)
     return report
 
 
@@ -93,6 +99,7 @@ def build_session_report(
 
     report = {
         "session_id": session_id,
+        "class_id": session.class_id,
         "quiz_id": version.quiz_id,
         "view": "host" if viewer_id is None else "participant",
         "status": final.status,
@@ -106,7 +113,10 @@ def build_session_report(
             if session.rescored_at and session.rescored_at.tzinfo is None
             else session.rescored_at.isoformat() if session.rescored_at else None
         ),
+        # Locked quizzes show players only their score (services/results_lock.py).
+        "results_locked": quiz_results_locked(db, version.quiz_id),
         "can_correct": False,
+        "can_lock_results": False,
         "corrections": [],
         "played_count": 0,
         "questions": [],
@@ -299,6 +309,8 @@ def build_session_report(
             }
         )
 
+    if viewer_id is not None and report["results_locked"]:
+        return scores_only(report)
     return report
 
 

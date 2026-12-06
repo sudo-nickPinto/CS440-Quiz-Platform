@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LockedTag } from "../authenticated-demo/ResultsLock";
 import { useRemembered } from "../authenticated-demo/remember";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useAccount } from "../authenticated-demo/account";
@@ -355,6 +356,8 @@ function ClassHistory({ classInfo, studentCount }) {
                 </span>
               )}
               <small>
+                {quiz.results_locked && <LockedTag label="Locked" />}
+                {quiz.results_locked && " "}
                 {once
                   ? `Hosted once by ${quiz.last_host_name}`
                   : `Latest shown · hosted by ${quiz.last_host_name}`}
@@ -487,6 +490,7 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
                 ) : (
                   <strong className="cl-quiz-name">{session.quiz_title}</strong>
                 )}
+                {session.results_locked && !hosted && <LockedTag />}
                 <small className="cl-meta">
                   {played && (
                     <span className="cl-phone-only">
@@ -559,6 +563,11 @@ function ParticipateTable({ classInfo, layout, onLayoutChange }) {
           >
             <p>Hosted by {session.host_name}</p>
             <p>{formatDate(session.started_at)}</p>
+            {session.results_locked && !hosted && (
+              <p>
+                <LockedTag />
+              </p>
+            )}
             {!hosted && (
               <p>
                 <strong>

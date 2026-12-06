@@ -93,6 +93,7 @@ def get_class_session_results(
         db, session, load_final_results(db, session), viewer_id
     )
     report["can_correct"] = _is_organizer(access)
+    report["can_lock_results"] = _is_organizer(access)
     report["class_id"] = class_id
     report["started_at"] = _utc(session.started_at or session.created_at).isoformat()
     return report
