@@ -23,6 +23,19 @@ class RecordingSession:
         self.calls.append("rollback")
 
 
+@pytest.fixture(autouse=True)
+def stub_auth0(monkeypatch) -> None:
+    # On the demo branch get_account_record validates the Auth0 token itself
+    # (after checking for a guest token), so stub that step instead of
+    # passing claims in.
+    def fake_current_user(request, creds):
+        if creds is None:
+            raise auth.APIError(401, "missing_token", "Missing bearer token")
+        return {"sub": "auth0|someone"}
+
+    monkeypatch.setattr(auth, "current_user", fake_current_user)
+
+
 def call(db: RecordingSession):
     request = SimpleNamespace(
         app=SimpleNamespace(
@@ -30,7 +43,7 @@ def call(db: RecordingSession):
         )
     )
     creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials="token")
-    return auth.get_account_record(request, {"sub": "auth0|someone"}, creds, db)
+    return auth.get_account_record(request, creds, db)
 
 
 def test_commits_once_the_account_is_loaded(monkeypatch) -> None:
@@ -59,6 +72,6 @@ def test_missing_token_touches_nothing() -> None:
     request = SimpleNamespace()
 
     with pytest.raises(auth.APIError) as error:
-        auth.get_account_record(request, {"sub": "x"}, None, db)
+        auth.get_account_record(request, None, db)
     assert error.value.status_code == 401
     assert db.calls == []
