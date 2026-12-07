@@ -51,6 +51,8 @@ services:
       - ./database/migrations/0018_roster_membership_source.up.sql:/docker-entrypoint-initdb.d/0018.sql:ro
       - ./database/migrations/0019_trash_expiry_and_semester_family.up.sql:/docker-entrypoint-initdb.d/0019.sql:ro
       - ./database/migrations/0020_quiz_submission_rejection_comment.up.sql:/docker-entrypoint-initdb.d/0020.sql:ro
+      - ./database/migrations/0021_quiz_submission_returned_for_revision.up.sql:/docker-entrypoint-initdb.d/0021.sql:ro
+      - ./database/migrations/0022_quiz_results_locked.up.sql:/docker-entrypoint-initdb.d/0022.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
