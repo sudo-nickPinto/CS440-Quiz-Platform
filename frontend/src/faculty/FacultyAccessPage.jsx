@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { useAccount } from "../authenticated-demo/account";
-import ConfirmDialog from "../authenticated-demo/ConfirmDialog";
-import RequestError from "../authenticated-demo/RequestError";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
-import { useConfirm } from "../authenticated-demo/useConfirm";
+import { useAccount } from "../app/account";
+import ConfirmDialog from "../app/ConfirmDialog";
+import RequestError from "../app/RequestError";
+import { useAction, useApi, useResource } from "../app/rest";
+import { useConfirm } from "../app/useConfirm";
 import {
   grantedLabel,
   historySentence,

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useRemembered } from "../authenticated-demo/remember";
+import { useRemembered } from "../app/remember";
 import { Link, useNavigate } from "react-router";
 
-import { useAction, useApi } from "../authenticated-demo/rest";
+import { useAction, useApi } from "../app/rest";
 import { useClassesResource } from "./classResources";
 import { ClassCard, ResourceMessage } from "./ClassUI";
 import SelectMenu from "./SelectMenu";
 import { groupCourses, semesterChoices, semesterFor } from "./semesters";
 import "./class-lifecycle.css";
-import { useAccount } from "../authenticated-demo/account";
+import { useAccount } from "../app/account";
 
 const FILTERS = [
   { value: "all", label: "All classes" },

@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { Auth0Context } from "@auth0/auth0-react";
 import { BrowserRouter, Route, Routes } from "react-router";
 
-import PreviewApp from "../../src/authenticated-demo/PreviewApp";
+import PreviewApp from "../../src/app/PreviewApp";
 import VerifyEmailConfirmPage from "../../src/components/VerifyEmailConfirmPage";
 import "../../src/index.css";
 import "../../src/styles/theme.css";

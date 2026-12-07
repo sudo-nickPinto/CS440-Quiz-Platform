@@ -29,7 +29,7 @@ from app.models import (
     SessionQuestion,
 )
 
-MIGRATIONS = Path(__file__).resolve().parents[3] / "ulugbek-err" / "migrations"
+MIGRATIONS = Path(__file__).resolve().parents[3] / "database" / "migrations"
 UP_FILES = sorted(MIGRATIONS.glob("*.up.sql"))
 DOWN_FILES = sorted(MIGRATIONS.glob("*.down.sql"), reverse=True)
 

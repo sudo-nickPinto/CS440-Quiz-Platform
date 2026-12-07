@@ -1,6 +1,6 @@
 # Roadmap (MVP)
 
-The plan for the rest of the semester (now to about 2026-12-11), trimmed to the **MVP scope** the team agreed on 2026-10-04 (see `ulugbek-err/ER_Diagram.md`). We build a **walking skeleton** first, with every layer connected end to end even if thin. Then we fill in the game one slice at a time. Every task ends in something we can show: a merged PR, a doc, a passing test or a demo.
+The plan for the rest of the semester (now to about 2026-12-11), trimmed to the **MVP scope** the team agreed on 2026-10-04 (see `database/ER_Diagram.md`). We build a **walking skeleton** first, with every layer connected end to end even if thin. Then we fill in the game one slice at a time. Every task ends in something we can show: a merged PR, a doc, a passing test or a demo.
 
 ## MVP in one paragraph
 

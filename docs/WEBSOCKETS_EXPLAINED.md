@@ -122,7 +122,7 @@ When the server hangs up, it gives a **reason number** (a "close code") so the b
 | `liveReducer.js` | **The scoreboard keeper.** Each incoming message updates one tidy "current state of the game" object. |
 | `liveSession.js` | Glues the phone and the scoreboard together and adds the buttons: next, skip, end, answer, leave. |
 | `useLiveSession.js` | Hands all of that to a React page in one line: `const live = useLiveSession(sessionId)`. |
-| `authenticated-demo/LiveSessionPage.jsx` | The live game screen itself. |
+| `frontend/src/app/LiveSessionPage.jsx` | The live game screen itself. |
 
 ## 7. One limitation to know about
 

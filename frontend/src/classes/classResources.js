@@ -1,10 +1,10 @@
-import { useAccount } from "../authenticated-demo/account";
+import { useAccount } from "../app/account";
 import { useEffect, useState } from "react";
-import { useApi, useResource } from "../authenticated-demo/rest";
+import { useApi, useResource } from "../app/rest";
 import {
   useCatchUp,
   useNotifications,
-} from "../authenticated-demo/notifications";
+} from "../app/notifications";
 import {
   approvedQuizzesPath,
   myQuizzesPath,

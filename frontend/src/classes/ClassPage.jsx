@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import { LockedTag } from "../authenticated-demo/ResultsLock";
-import { useRemembered } from "../authenticated-demo/remember";
+import { LockedTag } from "../app/ResultsLock";
+import { useRemembered } from "../app/remember";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { useAccount } from "../authenticated-demo/account";
-import HostQuizButton from "../authenticated-demo/HostQuizButton";
-import QuizCard from "../authenticated-demo/QuizCard";
-import { hostingState, showsHostControl } from "../authenticated-demo/hosting";
-import ConfirmDialog from "../authenticated-demo/ConfirmDialog";
-import RequestError from "../authenticated-demo/RequestError";
-import { useConfirm } from "../authenticated-demo/useConfirm";
-import { useFileDownload } from "../authenticated-demo/useFileDownload";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
+import { useAccount } from "../app/account";
+import HostQuizButton from "../app/HostQuizButton";
+import QuizCard from "../app/QuizCard";
+import { hostingState, showsHostControl } from "../app/hosting";
+import ConfirmDialog from "../app/ConfirmDialog";
+import RequestError from "../app/RequestError";
+import { useConfirm } from "../app/useConfirm";
+import { useFileDownload } from "../app/useFileDownload";
+import { useAction, useApi, useResource } from "../app/rest";
 import ClassLiveButton from "./ClassLiveButton";
 import {
   ArchiveClassDialog,
@@ -48,10 +48,10 @@ import {
 import { ClassStudents } from "./ClassManagement";
 import RejectSubmissionDialog from "./RejectSubmissionDialog";
 import { AddStudentDialog, JoinRequestsTable } from "./StudentRoster";
-import QuestionBankExportDialog from "../authenticated-demo/QuestionBankExportDialog";
-import OptionsMenu from "../authenticated-demo/OptionsMenu";
+import QuestionBankExportDialog from "../app/QuestionBankExportDialog";
+import OptionsMenu from "../app/OptionsMenu";
 import { formatDateTime } from "../formatDate";
-import { downloadQuizQuestionsCsv } from "../authenticated-demo/questionBankModel";
+import { downloadQuizQuestionsCsv } from "../app/questionBankModel";
 import {
   CLASS_EVENTS,
   SUBMISSION_EVENTS,

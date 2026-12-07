@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-import RequestError from "../authenticated-demo/RequestError";
-import { useAction, useApi } from "../authenticated-demo/rest";
+import RequestError from "../app/RequestError";
+import { useAction, useApi } from "../app/rest";
 
 const COMMENT_LIMIT = 1000;
 

@@ -148,7 +148,7 @@ See [API.md](API.md) for complete request, response, and error contracts.
 
 | Layer | Responsibility | Location |
 |---|---|---|
-| Migration | Creates the table, constraints, indexes, and rollback | [`0010_quiz_submission`](../ulugbek-err/migrations/0010_quiz_submission.up.sql) |
+| Migration | Creates the table, constraints, indexes, and rollback | [`0010_quiz_submission`](../database/migrations/0010_quiz_submission.up.sql) |
 | Model | Maps submission records to Python objects | [`models/quiz_submission.py`](../backend/app/models/quiz_submission.py) |
 | Schemas | Validate API requests and define responses | [`schemas/quiz_submission.py`](../backend/app/schemas/quiz_submission.py) |
 | Routes | Expose the five HTTP endpoints | [`api/routes/quiz_submissions.py`](../backend/app/api/routes/quiz_submissions.py) |

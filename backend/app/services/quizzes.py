@@ -60,7 +60,7 @@ from app.services.quiz_submissions import commit_quiz_content_edit
 
 
 # Longest question and answer text a host screen can show (see the editor's
-# QUESTION_LIMIT / ANSWER_LIMIT in frontend/src/authenticated-demo/model.js).
+# QUESTION_LIMIT / ANSWER_LIMIT in frontend/src/app/model.js).
 QUESTION_TEXT_LIMIT = 200
 CHOICE_TEXT_LIMIT = 120
 EXPLANATION_LIMIT = 1000

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-import RequestError from "../authenticated-demo/RequestError";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
+import RequestError from "../app/RequestError";
+import { useAction, useApi, useResource } from "../app/rest";
 import { initials } from "./classHelpers";
 import { ReportTable } from "./ReportTable";
 import {

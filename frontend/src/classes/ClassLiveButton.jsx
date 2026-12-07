@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router";
 
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
-import RequestError from "../authenticated-demo/RequestError";
+import { useAction, useApi, useResource } from "../app/rest";
+import RequestError from "../app/RequestError";
 import {
   useCatchUp,
   useNotifications,
-} from "../authenticated-demo/notifications";
-import { joinSession } from "../authenticated-demo/liveSessions";
+} from "../app/notifications";
+import { joinSession } from "../app/liveSessions";
 import { liveState } from "./classHelpers";
 
 const POLL_MS = 5000;

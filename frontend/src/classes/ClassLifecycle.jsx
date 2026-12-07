@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useAction, useApi } from "../authenticated-demo/rest";
+import { useAction, useApi } from "../app/rest";
 import SelectMenu from "./SelectMenu";
 import { matchesTyped } from "./trashHelpers";
 import {
