@@ -147,7 +147,7 @@ Since V3, **every quiz belongs to a class** (`class_id`), and there is no app-wi
 
 Responses show the version people work on: the newest draft if there is one, otherwise the newest published version.
 
-Quizzes made before V3 may have `class_id: null` until someone gives them a class ([migrations README](../ulugbek-err/migrations/README.md#quizzes-without-a-class)). Only their owner can see them.
+Quizzes made before V3 may have `class_id: null` until someone gives them a class ([migrations README](../database/migrations/README.md#quizzes-without-a-class)). Only their owner can see them.
 
 ### `POST /classes/{class_id}/quizzes` → `201 QuizResponse`
 Active members and organizers of the class. Unknown fields are rejected. (`POST /quizzes` is gone.)

@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
-import { useRemembered } from "../authenticated-demo/remember";
+import { useRemembered } from "../app/remember";
 import { formatScore, opensRow, pluralNoun, rowLink } from "./classHelpers";
 
 // Pieces of the class page's report tables (rows, date blocks, score

@@ -18,7 +18,7 @@ What the class features do today, and where the code for each one lives. The des
 4. The frontend sends `POST /classes/{class_id}/quizzes/{quiz_id}/sessions` with no body.
 
 Code:
-- `frontend/src/authenticated-demo/HostQuizButton.jsx`: the start request.
+- `frontend/src/app/HostQuizButton.jsx`: the start request.
 - `backend/app/services/sessions.py` `create_session`.
 - `require_approved_quiz_version` in `backend/app/services/quiz_submissions.py`.
 
@@ -111,7 +111,7 @@ Code: `backend/app/services/trash.py` (and the `deleted_at` filters it lists), `
 
 ## 8. Deploying
 
-Migration `0007_session_class` must be applied to the production database before the new backend starts, and so must `0016_class_roster` (join requests and rosters), `0017_trash_and_semester` (the trash and semesters), `0018_roster_membership_source` (students added by a roster import) and `0019_trash_expiry_and_semester_family` (`purged_at` and `parent_class_id`; without it class, quiz and session queries fail with `Unknown column class.purged_at`). Apply them the same way as earlier migrations (`ulugbek-err/migrations/README.md`), then redeploy as described in [DEPLOYMENT.md](DEPLOYMENT.md):
+Migration `0007_session_class` must be applied to the production database before the new backend starts, and so must `0016_class_roster` (join requests and rosters), `0017_trash_and_semester` (the trash and semesters), `0018_roster_membership_source` (students added by a roster import) and `0019_trash_expiry_and_semester_family` (`purged_at` and `parent_class_id`; without it class, quiz and session queries fail with `Unknown column class.purged_at`). Apply them the same way as earlier migrations (`database/migrations/README.md`), then redeploy as described in [DEPLOYMENT.md](DEPLOYMENT.md):
 
 ```bash
 docker compose --env-file deploy/.env up --build -d

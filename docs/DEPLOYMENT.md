@@ -94,7 +94,7 @@ Do not add `--volumes` unless intentionally deleting the Docker-hosted database.
 ## Reclaim with a separate MySQL node
 
 1. Create the MySQL node/database in the same Reclaim private environment.
-2. Apply every `ulugbek-err/migrations/*.up.sql` file in numeric order once.
+2. Apply every `database/migrations/*.up.sql` file in numeric order once.
 3. Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in
    `deploy/.env` to the node's private connection details.
 4. Build and start only the application stack:

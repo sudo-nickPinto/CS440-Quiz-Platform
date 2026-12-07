@@ -288,7 +288,7 @@ Known gap: only the three submission routes and lobby creation send events today
 
 ### Client
 
-`NotificationsProvider` (frontend `src/authenticated-demo/`) owns the one socket and the app's one focus/visibility listener. Pages subscribe through `useNotifications`, `useNotificationsReconnect` and `useCatchUp`. Catch-up runs when the socket reconnects, and when the tab comes back, at most once per 10 s across the whole app.
+`NotificationsProvider` (frontend `src/app/`) owns the one socket and the app's one focus/visibility listener. Pages subscribe through `useNotifications`, `useNotificationsReconnect` and `useCatchUp`. Catch-up runs when the socket reconnects, and when the tab comes back, at most once per 10 s across the whole app.
 
 - Class pages refresh on matching events and on catch-up. The class dashboard (counts, the Approvals badge) also refreshes every 60 s while the tab is visible, because some of its changes send no event (sessions ending, members joining or leaving, attendance and grades). Hidden tabs skip it and catch up when they come back.
 - No event says a lobby closed, so the "A quiz is live" popup rechecks `GET /classes/{class_id}/active-sessions` on catch-up and closes quietly if the session is no longer listed. A Join that fails with `session_not_joinable` or `session_not_found` also just closes it.

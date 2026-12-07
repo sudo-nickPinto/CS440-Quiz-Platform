@@ -1,14 +1,14 @@
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import { useRemembered } from "../authenticated-demo/remember";
-import ConfirmDialog from "../authenticated-demo/ConfirmDialog";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
-import { useConfirm } from "../authenticated-demo/useConfirm";
-import RequestError from "../authenticated-demo/RequestError";
+import { useRemembered } from "../app/remember";
+import ConfirmDialog from "../app/ConfirmDialog";
+import { useAction, useApi, useResource } from "../app/rest";
+import { useConfirm } from "../app/useConfirm";
+import RequestError from "../app/RequestError";
 import {
   HostResults,
   ParticipantResults,
-} from "../authenticated-demo/SessionResults";
-import { useFileDownload } from "../authenticated-demo/useFileDownload";
+} from "../app/SessionResults";
+import { useFileDownload } from "../app/useFileDownload";
 import {
   attendanceLabel,
   formatAttendanceRate,

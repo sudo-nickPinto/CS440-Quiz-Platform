@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
-import RequestError from "../authenticated-demo/RequestError";
-import { useAction, useApi } from "../authenticated-demo/rest";
+import RequestError from "../app/RequestError";
+import { useAction, useApi } from "../app/rest";
 
 // Invite links (/app/join/class/:code) ask to join as soon as the page
 // opens. Usually that is a request an organizer approves; someone invited or

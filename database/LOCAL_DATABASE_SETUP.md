@@ -42,10 +42,10 @@ The first time, this downloads MySQL, which can take a few minutes. After it fin
 
 ## Step 2: Create the tables
 
-Our tables are created by the SQL files in `ulugbek-err/migrations`. First copy those files into the database container:
+Our tables are created by the SQL files in `database/migrations`. First copy those files into the database container:
 
 ```bash
-docker cp ulugbek-err/migrations/. quizdb-dev:/migrations
+docker cp database/migrations/. quizdb-dev:/migrations
 ```
 
 Then run them:
@@ -123,13 +123,13 @@ If the backend suddenly can't connect, the database is probably stopped. Open Do
 
 ## When someone adds a new migration
 
-When a new file shows up in `ulugbek-err/migrations` (for example `0006_...`), your database needs it too.
+When a new file shows up in `database/migrations` (for example `0006_...`), your database needs it too.
 
 1. Pull the latest code.
 2. Copy the files into the container again:
 
    ```bash
-   docker cp ulugbek-err/migrations/. quizdb-dev:/migrations
+   docker cp database/migrations/. quizdb-dev:/migrations
    ```
 
 3. Run **only the new file**. Replace the file name with the real one:

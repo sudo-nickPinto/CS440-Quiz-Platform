@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
 
-import { useAccount } from "../authenticated-demo/account";
-import RequestError from "../authenticated-demo/RequestError";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
+import { useAccount } from "../app/account";
+import RequestError from "../app/RequestError";
+import { useAction, useApi, useResource } from "../app/rest";
 import { shortName } from "./classHelpers";
 import { PurgeDialog } from "./ClassLifecycle";
 import { trashRows, trashSelection } from "./trashHelpers";

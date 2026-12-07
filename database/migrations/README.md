@@ -52,7 +52,7 @@ These work on MySQL 5.7 and newer. The `CHECK` rules only work on MySQL 8.0.16 o
 Run this from the main project folder. Your database login info is in `backend/.env`.
 
 ```bash
-for f in ulugbek-err/migrations/*.up.sql; do
+for f in database/migrations/*.up.sql; do
   echo "Running $f"
   mysql -h "$DB_HOST" -u "$DB_USERNAME" -p "$DB_DATABASE" < "$f" || break
 done
@@ -61,7 +61,7 @@ done
 To run just one file:
 
 ```bash
-mysql -h "$DB_HOST" -u "$DB_USERNAME" -p "$DB_DATABASE" < ulugbek-err/migrations/0003_live_sessions.up.sql
+mysql -h "$DB_HOST" -u "$DB_USERNAME" -p "$DB_DATABASE" < database/migrations/0003_live_sessions.up.sql
 ```
 
 ## Undoing the migrations
@@ -69,7 +69,7 @@ mysql -h "$DB_HOST" -u "$DB_USERNAME" -p "$DB_DATABASE" < ulugbek-err/migrations
 **Careful: this deletes the tables and all the data in them.**
 
 ```bash
-for f in $(ls ulugbek-err/migrations/*.down.sql | sort -r); do
+for f in $(ls database/migrations/*.down.sql | sort -r); do
   echo "Undoing $f"
   mysql -h "$DB_HOST" -u "$DB_USERNAME" -p "$DB_DATABASE" < "$f" || break
 done

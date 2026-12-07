@@ -1,11 +1,11 @@
 import { Fragment } from "react";
-import { useRemembered } from "../authenticated-demo/remember";
+import { useRemembered } from "../app/remember";
 import { Link, useNavigate } from "react-router";
-import { useAccount } from "../authenticated-demo/account";
+import { useAccount } from "../app/account";
 
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
-import ConfirmDialog from "../authenticated-demo/ConfirmDialog";
-import { useConfirm } from "../authenticated-demo/useConfirm";
+import { useAction, useApi, useResource } from "../app/rest";
+import ConfirmDialog from "../app/ConfirmDialog";
+import { useConfirm } from "../app/useConfirm";
 import { ResourceMessage } from "./ClassUI";
 import {
   attendanceLabel,

@@ -168,7 +168,7 @@ Auth0 dashboard settings for the SPA: `http://localhost:5173` must be allowed as
 # 1. Database (Docker, no school network needed)
 docker run -d --name quizdb-dev -e MYSQL_ROOT_PASSWORD=devpass \
   -e MYSQL_DATABASE=quizdb -p 3307:3306 mysql:8.0
-for f in ulugbek-err/migrations/*.up.sql; do
+for f in database/migrations/*.up.sql; do
   docker exec -i quizdb-dev mysql -uroot -pdevpass quizdb < "$f" || break
 done
 # backend/.env: DB_HOST=127.0.0.1 DB_PORT=3307 DB_DATABASE=quizdb DB_USERNAME=root DB_PASSWORD=devpass

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { useAccount } from "../authenticated-demo/account";
-import { useAction, useApi, useResource } from "../authenticated-demo/rest";
-import RequestError from "../authenticated-demo/RequestError";
-import { canEditQuiz } from "../authenticated-demo/quizEditing";
+import { useAccount } from "../app/account";
+import { useAction, useApi, useResource } from "../app/rest";
+import RequestError from "../app/RequestError";
+import { canEditQuiz } from "../app/quizEditing";
 import {
   useCatchUp,
   useNotifications,
-} from "../authenticated-demo/notifications";
+} from "../app/notifications";
 import { approvalLabel, submissionPreviewPath } from "./classHelpers";
 import { useClassResource } from "./classResources";
 import RejectSubmissionDialog from "./RejectSubmissionDialog";

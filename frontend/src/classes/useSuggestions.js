@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useApi } from "../authenticated-demo/rest";
+import { useApi } from "../app/rest";
 import { suggestionQuery } from "./rosterHelpers";
 
 export const SUGGESTION_PAGE_SIZE = 20;

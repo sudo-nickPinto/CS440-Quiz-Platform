@@ -3,7 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Navigate, Route, Routes, useMatch } from "react-router";
 
 import LandingPage from "./components/LandingPage";
-import AuthenticatedDemo from "./authenticated-demo/PreviewApp";
+import SignedInApp from "./app/PreviewApp";
 import AccountGate from "./components/AccountGate";
 import VerifyEmailConfirmPage from "./components/VerifyEmailConfirmPage";
 import { clearExplicitLogin, returnToState, wasExplicitLogin } from "./api";
@@ -117,7 +117,7 @@ export default function App() {
         <Routes>
           <Route
             path="/app/*"
-            element={<AuthenticatedDemo onSignOut={logOut} />}
+            element={<SignedInApp onSignOut={logOut} />}
           />
 
           <Route

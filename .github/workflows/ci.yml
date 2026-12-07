@@ -81,7 +81,7 @@ jobs:
         env:
           MYSQL_PWD: ci-test-password
         run: |
-          for file in ../ulugbek-err/migrations/*.up.sql; do
+          for file in ../database/migrations/*.up.sql; do
             echo "Applying ${file##*/}"
             mysql --host 127.0.0.1 --user quiz_ci quizdb_test < "$file"
           done
