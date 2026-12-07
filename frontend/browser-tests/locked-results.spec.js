@@ -22,6 +22,7 @@ function fullReport(view, locked, canLock) {
   return {
     session_id: SESSION_ID,
     class_id: CLASS_ID,
+    quiz_class_id: CLASS_ID,
     quiz_id: QUIZ_ID,
     view,
     status: "COMPLETED",

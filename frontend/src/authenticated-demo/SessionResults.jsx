@@ -635,10 +635,10 @@ export function HostResults({
     <div className="rr" style={{ "--q": report.questions.length }}>
       <Title report={report} host backTo={backTo} backLabel={backLabel}>
         <span className="rl-title-actions">
-          {report.can_lock_results && report.class_id && (
+          {report.can_lock_results && report.quiz_class_id && (
             <ResultsLockButton
               className="rr-button"
-              classId={report.class_id}
+              classId={report.quiz_class_id}
               quizId={report.quiz_id}
               locked={report.results_locked}
               onChange={onCorrected}

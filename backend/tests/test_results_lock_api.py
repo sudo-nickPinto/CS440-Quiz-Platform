@@ -4,9 +4,20 @@ Uses the class-report fixture: Week 1 was played twice in CS 440. Day 0:
 Amy 900 (2 right), Zoe 300, Rex 100 (removed later). Day 1: Amy 500.
 """
 
+from datetime import datetime
+
 import pytest
 
-from app.models import Class, Quiz
+from app.models import (
+    Class,
+    ClassMembership,
+    ClassRole,
+    MembershipStatus,
+    Quiz,
+    Result,
+    SessionParticipant,
+)
+from app.services.results_lock import can_lock_results
 
 from tests.test_class_reports_api import act_as, reports, session_url  # noqa: F401
 
@@ -125,7 +136,7 @@ def test_student_who_owns_a_quiz_cannot_unlock_it(locked) -> None:
     assert response.json()["error"]["code"] == "not_class_organizer"
 
 
-def test_lock_rejects_other_classes_and_trashed_quizzes(locked) -> None:
+def test_lock_rejects_a_quiz_from_another_class(locked) -> None:
     client, identities, data = locked
     with client.app.state.database.session_factory() as db:
         other = db.query(Class).filter(Class.name == "Other").one()
@@ -137,14 +148,6 @@ def test_lock_rejects_other_classes_and_trashed_quizzes(locked) -> None:
     response = client.put(lock_url(data, other_quiz_id), json={"locked": True})
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "quiz_not_found"
-
-    with client.app.state.database.session_factory() as db:
-        from datetime import datetime
-
-        db.get(Quiz, data["quiz_id"]).deleted_at = datetime(2026, 11, 1)
-        db.commit()
-    response = client.put(lock_url(data), json={"locked": True})
-    assert response.status_code == 404
 
 
 @pytest.mark.parametrize("body", [{}, {"locked": "true"}, {"locked": 1}, {"locked": True, "x": 1}])
@@ -275,3 +278,104 @@ def test_reports_say_who_may_lock(locked) -> None:
     ):
         act_as(client, identities[who])
         assert client.get(path).json()["can_lock_results"] is expected
+
+
+# Review fixes (PR #206)
+
+
+def test_lock_belongs_to_the_quizs_own_class(locked) -> None:
+    """A session hosted in CS 440 of a quiz now in Other: only Other's
+    organizers may lock, and the report sends them there."""
+    client, identities, data = locked
+    with client.app.state.database.session_factory() as db:
+        other = db.query(Class).filter(Class.name == "Other").one()
+        db.add(
+            ClassMembership(
+                class_id=other.class_id,
+                account_id=data["ids"]["owner"],
+                role=ClassRole.ORGANIZER,
+                status=MembershipStatus.ACTIVE,
+            )
+        )
+        db.get(Quiz, data["quiz_id"]).class_id = other.class_id
+        db.commit()
+        other_id = other.class_id
+
+    act_as(client, identities["coorg"])
+    body = client.get(session_url(data, "first")).json()
+    assert body["quiz_class_id"] == other_id
+    assert body["can_lock_results"] is False
+
+    act_as(client, identities["owner"])
+    body = client.get(f"/sessions/{data['first']}/report").json()
+    assert body["can_lock_results"] is True
+    assert body["quiz_class_id"] == other_id
+    moved = client.put(
+        f"/classes/{other_id}/quizzes/{data['quiz_id']}/results-lock",
+        json={"locked": True},
+    )
+    assert moved.status_code == 200
+    assert client.put(lock_url(data), json={"locked": False}).status_code == 404
+
+
+def test_quiz_without_a_class_offers_no_lock(reports) -> None:  # noqa: F811
+    client, identities, data = reports
+    body = client.get(f"/sessions/{data['first']}/report").json()
+    assert body["quiz_class_id"] is None
+    assert body["can_lock_results"] is False
+
+
+def test_a_trashed_quiz_can_still_be_unlocked(locked) -> None:
+    client, identities, data = locked
+    set_lock(client, data, True)
+    with client.app.state.database.session_factory() as db:
+        db.get(Quiz, data["quiz_id"]).deleted_at = datetime(2026, 11, 1)
+        db.commit()
+
+    act_as(client, identities["amy"])
+    assert client.get(session_url(data, "first")).json()["questions"] == []
+
+    act_as(client, identities["coorg"])
+    assert client.get(session_url(data, "first")).json()["can_lock_results"] is True
+    assert set_lock(client, data, False)["results_locked"] is False
+
+    act_as(client, identities["amy"])
+    body = client.get(session_url(data, "first")).json()
+    assert [q["text"] for q in body["questions"]] == ["Question 1?", "Question 2?"]
+
+
+def test_trashed_class_offers_no_lock(locked) -> None:
+    client, identities, data = locked
+    with client.app.state.database.session_factory() as db:
+        db.get(Class, data["class_id"]).deleted_at = datetime(2026, 11, 1)
+        db.commit()
+        assert can_lock_results(db, identities["owner"], data["class_id"]) is False
+    assert client.put(lock_url(data), json={"locked": True}).status_code == 404
+
+
+def test_organizer_who_played_keeps_the_full_report(locked) -> None:
+    client, identities, data = locked
+    with client.app.state.database.session_factory() as db:
+        participant = SessionParticipant(
+            session_id=data["first"], account_id=data["ids"]["coorg"]
+        )
+        db.add(participant)
+        db.flush()
+        db.add(
+            Result(
+                session_participant_id=participant.session_participant_id,
+                total_score=0,
+                correct_count=0,
+                final_rank=4,
+            )
+        )
+        db.commit()
+    set_lock(client, data, True)
+    act_as(client, identities["coorg"])
+
+    body = client.get(f"/sessions/{data['first']}/report?personal=true").json()
+
+    assert body["view"] == "participant"
+    assert body["results_locked"] is True
+    assert [q["text"] for q in body["questions"]] == ["Question 1?", "Question 2?"]
+    assert len(body["players"][0]["answers"]) == 2

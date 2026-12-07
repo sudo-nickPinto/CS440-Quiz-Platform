@@ -44,6 +44,7 @@ from app.services.class_dashboard import (
     _utc,
 )
 from app.services.session_end import load_final_results
+from app.services.results_lock import can_lock_results, quiz_lock_state
 from app.services.session_report import build_session_report
 
 
@@ -89,11 +90,22 @@ def get_class_session_results(
                 "You did not participate in this session.",
             )
 
+    quiz_id = db.scalar(
+        select(QuizVersion.quiz_id).where(
+            QuizVersion.quiz_version_id == session.quiz_version_id
+        )
+    )
+    _, quiz_class_id = quiz_lock_state(db, quiz_id)
+    can_lock = can_lock_results(db, account, quiz_class_id)
     report = build_session_report(
-        db, session, load_final_results(db, session), viewer_id
+        db,
+        session,
+        load_final_results(db, session),
+        viewer_id,
+        full_when_locked=can_lock,
     )
     report["can_correct"] = _is_organizer(access)
-    report["can_lock_results"] = _is_organizer(access)
+    report["can_lock_results"] = can_lock
     report["class_id"] = class_id
     report["started_at"] = _utc(session.started_at or session.created_at).isoformat()
     return report
