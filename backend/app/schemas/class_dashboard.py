@@ -89,6 +89,8 @@ class ClassApprovedQuiz(BaseModel):
 class ClassQuizSummary(BaseModel):
     quiz_id: int
     title: str
+    # Players see only their score (migration 0022).
+    results_locked: bool = False
     presented_at: datetime | None
     session_count: int
     participant_count: int
@@ -112,6 +114,8 @@ class ClassSessionSummary(BaseModel):
     session_id: int
     quiz_id: int
     quiz_title: str
+    # Players see only their score (migration 0022).
+    results_locked: bool = False
     status: str
     host_name: str
     is_host: bool

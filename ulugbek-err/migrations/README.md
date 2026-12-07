@@ -26,6 +26,8 @@ These SQL files create our database tables. The tables match the diagram in [`..
 | `0018_roster_membership_source` | Adds `ROSTER` to `class_membership.joined_via` for students a roster import added, so a corrected roster email only removes access the roster gave (not an accepted invitation) |
 | `0019_trash_expiry_and_semester_family` | Adds `purged_at` so a trashed class, quiz or session can be retired (by hand, or 30 days after `deleted_at`) and `class.parent_class_id` so later semesters of a course stay linked |
 | `0020_quiz_submission_rejection_comment` | Adds nullable `quiz_submission.rejection_comment` for organizer feedback on rejected quizzes |
+| `0021_quiz_submission_returned_for_revision` | Adds `quiz_submission.returned_for_revision` to mark withdrawals an organizer sent back |
+| `0022_quiz_results_locked` | Adds `quiz.results_locked`: when true, players of the quiz see only their score, not the questions, answers or explanations |
 
 Each migration comes in two files:
 
@@ -134,3 +136,10 @@ Until then, a quiz without a class is visible only to its author.
 `quiz_submission.returned_for_revision`. Existing withdrawals default to
 false. Apply it after the rejection-comment migration before running the new
 backend.
+
+## Locked quiz results
+
+`0022_quiz_results_locked` adds `quiz.results_locked` (default false, so
+existing quizzes stay open). Class organizers turn it on or off with
+`PUT /classes/{class_id}/quizzes/{quiz_id}/results-lock`. Apply it before
+running the backend that reads the column.

@@ -22,6 +22,11 @@ from app.models import (
 from app.schemas.results import FinalResults
 from app.services.session_end import get_final_results
 from app.services.session_corrections import can_correct_session
+from app.services.results_lock import (
+    can_lock_results,
+    quiz_lock_state,
+    scores_only,
+)
 from app.services.spreadsheet import safe_cell
 
 
@@ -51,8 +56,21 @@ def get_session_report(
             )
 
     session = db.get(LiveSession, session_id)
-    report = build_session_report(db, session, final, viewer_id)
+    quiz_id = db.scalar(
+        select(QuizVersion.quiz_id).where(
+            QuizVersion.quiz_version_id == session.quiz_version_id
+        )
+    )
+    _, quiz_class_id = quiz_lock_state(db, quiz_id)
+    can_lock = can_lock_results(db, account, quiz_class_id)
+    # Organizers keep the full report on a locked quiz, also when they
+    # played instead of hosting.
+    organizer = can_lock or can_lock_results(db, account, session.class_id)
+    report = build_session_report(
+        db, session, final, viewer_id, full_when_locked=organizer
+    )
     report["can_correct"] = can_correct_session(db, account, session)
+    report["can_lock_results"] = can_lock
     return report
 
 
@@ -61,11 +79,15 @@ def build_session_report(
     session: LiveSession,
     final: FinalResults,
     viewer_id: int | None,
+    *,
+    full_when_locked: bool = False,
 ) -> dict:
     """The report body, without access checks.
 
     viewer_id None means every player's rows (host view); otherwise only that
-    session_participant_id's rows (participant view).
+    session_participant_id's rows (participant view). A participant view of
+    a locked quiz is cut down to the score unless full_when_locked (the
+    caller is an organizer).
     """
     session_id = session.session_id
     version = db.get(QuizVersion, session.quiz_version_id)
@@ -76,6 +98,8 @@ def build_session_report(
             "results_incomplete",
             "The quiz version is unavailable.",
         )
+
+    results_locked, quiz_class_id = quiz_lock_state(db, version.quiz_id)
 
     host_name = db.scalar(
         select(Account.display_name).where(Account.account_id == session.host_id)
@@ -93,6 +117,7 @@ def build_session_report(
 
     report = {
         "session_id": session_id,
+        "class_id": session.class_id,
         "quiz_id": version.quiz_id,
         "view": "host" if viewer_id is None else "participant",
         "status": final.status,
@@ -106,7 +131,12 @@ def build_session_report(
             if session.rescored_at and session.rescored_at.tzinfo is None
             else session.rescored_at.isoformat() if session.rescored_at else None
         ),
+        # Locked quizzes show players only their score (services/results_lock.py).
+        "results_locked": results_locked,
+        # The lock belongs to this class (null: the quiz has none).
+        "quiz_class_id": quiz_class_id,
         "can_correct": False,
+        "can_lock_results": False,
         "corrections": [],
         "played_count": 0,
         "questions": [],
@@ -299,6 +329,8 @@ def build_session_report(
             }
         )
 
+    if viewer_id is not None and results_locked and not full_when_locked:
+        return scores_only(report)
     return report
 
 

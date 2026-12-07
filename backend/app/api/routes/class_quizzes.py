@@ -21,9 +21,12 @@ from app.schemas.quiz import (
     QuestionUpdate,
     QuestionUpdateResponse,
     QuizResponse,
+    QuizResultsLockResponse,
+    QuizResultsLockUpdate,
     QuizUpdate,
 )
 from app.services.class_roster import SUGGESTION_MAX_LIMIT
+from app.services.results_lock import set_results_locked
 from app.services.quizzes import (
     COLLABORATOR_SUGGESTION_LIMIT,
     add_class_quiz_question,
@@ -320,3 +323,15 @@ async def revoke_quiz_collaborator_route(
         account_id,
     )
     await hub.close_account(quiz_id, account_id)
+
+
+@router.put("/{quiz_id}/results-lock", response_model=QuizResultsLockResponse)
+def set_results_lock_route(
+    class_id: int,
+    quiz_id: int,
+    payload: QuizResultsLockUpdate,
+    db: Session = Depends(get_db),
+    account: CurrentAccount = Depends(get_active_account),
+) -> QuizResultsLockResponse:
+    """Lock or unlock a quiz's results for its players (organizers only)."""
+    return set_results_locked(db, account, class_id, quiz_id, payload.locked)

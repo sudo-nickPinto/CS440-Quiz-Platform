@@ -14,7 +14,7 @@ from app.models.classes import (
     ClassRole,
     MembershipStatus,
 )
-from app.models.quiz import QuizVersion
+from app.models.quiz import Quiz, QuizVersion
 from app.models.session import (
     LiveSession,
     LiveSessionStatus,
@@ -101,6 +101,7 @@ def _session_rows(db: Session, class_id: int, statuses) -> list:
             LiveSession.ended_at,
             QuizVersion.quiz_id,
             QuizVersion.title,
+            Quiz.results_locked,
             Account.display_name.label("host_name"),
             func.count(SessionParticipant.session_participant_id).label(
                 "participant_count"
@@ -110,6 +111,7 @@ def _session_rows(db: Session, class_id: int, statuses) -> list:
             func.max(Result.total_score).label("top_score"),
         )
         .join(QuizVersion, QuizVersion.quiz_version_id == LiveSession.quiz_version_id)
+        .join(Quiz, Quiz.quiz_id == QuizVersion.quiz_id)
         .join(Account, Account.account_id == LiveSession.host_id)
         .outerjoin(
             SessionParticipant,
@@ -134,6 +136,7 @@ def _session_rows(db: Session, class_id: int, statuses) -> list:
             LiveSession.ended_at,
             QuizVersion.quiz_id,
             QuizVersion.title,
+            Quiz.results_locked,
             Account.display_name,
         )
     ).all()
@@ -189,6 +192,7 @@ def _session_summaries(
                 session_id=row.session_id,
                 quiz_id=row.quiz_id,
                 quiz_title=row.title,
+                results_locked=bool(row.results_locked),
                 status=row.status.value,
                 host_name=row.host_name,
                 is_host=is_host,
@@ -257,6 +261,7 @@ def _quiz_summaries(
                 quiz_id=quiz_id,
                 # Sessions are newest first, so this is the latest title.
                 title=quiz_sessions[0].quiz_title,
+                results_locked=latest.results_locked,
                 presented_at=quiz_sessions[0].started_at,
                 session_count=len(quiz_sessions),
                 participant_count=sum(s.participant_count for s in quiz_sessions),

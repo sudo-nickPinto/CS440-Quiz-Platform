@@ -5,6 +5,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    StrictBool,
     field_validator,
     model_validator,
 )
@@ -67,6 +68,17 @@ class QuestionCreate(QuizRequestModel):
 
 class QuestionUpdate(QuestionCreate):
     expected_revision: int = Field(ge=1, strict=True)
+
+
+class QuizResultsLockUpdate(QuizRequestModel):
+    # StrictBool: "false" or 0 must not lock or unlock by accident.
+    locked: StrictBool
+
+
+class QuizResultsLockResponse(BaseModel):
+    quiz_id: int
+    class_id: int
+    results_locked: bool
 
 
 class QuizDefaultTimeUpdate(QuizRequestModel):
@@ -238,6 +250,10 @@ class QuizResponse(BaseModel):
     version: QuizVersionResponse
     hosting: QuizHosting | None = None
     approval_feedback: QuizApprovalFeedback | None = None
+    # Locked: players see only their score (services/results_lock.py).
+    results_locked: bool = False
+    # Class organizers may lock and unlock results.
+    can_lock_results: bool = False
 
 
 class QuizListItem(BaseModel):

@@ -59,6 +59,7 @@ import { QuizFlowButton, QuizFlowTrack } from "./QuizFlowPanel";
 import QuestionBankDialog from "./QuestionBankDialog";
 import { downloadQuizQuestionsCsv } from "./questionBankModel";
 import OptionsMenu from "./OptionsMenu";
+import { LockedTag, ResultsLockButton } from "./ResultsLock";
 import "./quiz-flow.css";
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -1775,6 +1776,12 @@ export function QuizViewer() {
           <span>{plural(questions.length, "question")}</span>
           <span>{clock(totalTime)} total</span>
           <QuizCredits quiz={quiz} accountId={account.account_id} />
+          {/* Wrapped: the meta line puts its "·" before each child. */}
+          {quiz.results_locked && (
+            <span className="rl-meta">
+              <LockedTag label="Results locked" />
+            </span>
+          )}
         </p>
       </header>
 
@@ -1834,6 +1841,16 @@ export function QuizViewer() {
                 </Link>
               </div>
             )}
+
+          {quiz.can_lock_results && quiz.class_id && (
+            <ResultsLockButton
+              className="qb-btn qb-btn-paper"
+              classId={quiz.class_id}
+              quizId={quiz.quiz_id}
+              locked={quiz.results_locked}
+              onChange={() => refreshQuiz()}
+            />
+          )}
 
           {(quiz.class_id || mine || canShare || quiz.can_edit) && (
             <OptionsMenu className="qv-options-menu">

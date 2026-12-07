@@ -55,6 +55,7 @@ from app.services.class_authorization import (
 )
 from app.services.hosting import quiz_hosting, quiz_hosting_many
 from app.services.question_bank import snapshot_question
+from app.services.results_lock import can_lock_results
 from app.services.quiz_submissions import commit_quiz_content_edit
 
 
@@ -309,6 +310,8 @@ def _to_response(
         can_edit=_can_edit(db, account, quiz),
     )
     response.hosting = quiz_hosting(db, account, quiz)
+    response.results_locked = quiz.results_locked
+    response.can_lock_results = can_lock_results(db, account, quiz.class_id)
     for field, value in _attribution(db, quiz).items():
         setattr(response, field, value)
     if account.account_id == quiz.author_id or any(

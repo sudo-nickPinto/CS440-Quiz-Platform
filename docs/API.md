@@ -512,10 +512,11 @@ Per-question breakdown for the results pages, sent with `Cache-Control: no-store
 
 ```json
 {
-  "session_id": 12, "view": "host", "status": "COMPLETED",
+  "session_id": 12, "class_id": 4, "quiz_id": 18, "view": "host", "status": "COMPLETED",
   "quiz_title": "…", "host_name": "…", "ended_at": "…+00:00",
   "total_participants": 8, "played_count": 5,
   "score_revision": 1, "rescored_at": "…+00:00", "can_correct": true,
+  "results_locked": false, "quiz_class_id": 4, "can_lock_results": true,
   "questions": [{ "question_id", "session_question_id", "order", "text", "explanation", "seconds", "base_points", "played", "corrected", "choices": [{ "id", "text", "correct" }] }],
   "players": [{ "id", "name", "rank", "points", "correct",
                 "answers": [{ "question_id", "state", "choice_id", "points", "time_ms" }] }]
@@ -525,8 +526,25 @@ Per-question breakdown for the results pages, sent with `Cache-Control: no-store
 - `view` is `participant` for a player, and `players` then holds only their own row.
 - `state` is one of `correct`, `wrong`, `missed` or `not_played`.
 - A `CANCELLED` session returns empty `questions` and `players`.
+- `results_locked` is true when an organizer locked the quiz (see [Locked quiz results](#locked-quiz-results)). A player then gets only their score: `questions`, `corrections` and their row's `answers` are empty, and `points`, `correct` and `rank` stay. The host and organizers (of the session's class or the quiz's class) still get everything, also when they played instead of hosting.
+- `quiz_class_id` is the quiz's own class, which owns the lock (`null` for a quiz with no class). New sessions are always in that class; older data can differ.
+- `can_lock_results` says whether the caller may lock or unlock the quiz: an active faculty organizer of `quiz_class_id`, in a class that isn't in the trash.
 
 Extra error: `500 results_incomplete`.
+
+### Locked quiz results
+
+`PUT /classes/{class_id}/quizzes/{quiz_id}/results-lock` → `200`
+
+```json
+{ "locked": true }
+```
+
+returns `{ "quiz_id": 18, "class_id": 4, "results_locked": true }`.
+
+Only an active faculty organizer of the quiz's class may call it (`403 not_class_organizer`; `404 class_not_found` for someone outside the class; `404 quiz_not_found` for a quiz in another class). A quiz in the trash can still be locked or unlocked, because its finished sessions stay in the class history. `locked` must be a JSON boolean (`422` otherwise). Locking is not a content change, so the quiz's `revision` stays the same, and calling it twice is harmless.
+
+The lock is on the quiz, so it covers every session of that quiz, past and future. While locked, a player's `GET /sessions/{id}/report` (with or without `personal=true`) and `GET /classes/{class_id}/sessions/{id}/results` leave out the question text, choices, correct answers, explanations, answer corrections and per-question results. Final standings (`GET /sessions/{id}/results`) are unchanged: they hold only scores. Students can't read a quiz they don't own or edit (`GET /quizzes/{id}` is `404` for them), and the live game itself is unchanged. `QuizResponse`, `ClassQuizSummary` (presented quizzes) and `ClassSessionSummary` (class sessions) include `results_locked`; `QuizResponse` also has `can_lock_results`.
 
 ### Correct a completed session's answer and rescore it
 

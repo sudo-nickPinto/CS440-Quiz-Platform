@@ -85,6 +85,11 @@ class Quiz(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DATETIME(fsp=3))
     # Migration 0019: set once the trash entry is retired and cannot be restored.
     purged_at: Mapped[datetime | None] = mapped_column(DATETIME(fsp=3))
+    # Migration 0022: players see only their score, not the questions,
+    # answers or explanations. Class organizers turn it on and off.
+    results_locked: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("0")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DATETIME(fsp=3), nullable=False, server_default=func.now()
     )
