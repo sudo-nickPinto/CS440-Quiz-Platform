@@ -119,7 +119,7 @@ Owners come from who wrote the related code or claimed it. "Unclaimed" means any
 1. **Merge #31** (auth tests). It's small and ready now.
 2. **Review and merge #27, then #28.** #28 is stacked on #27, so merge #27 first. The WebSocket work builds on both.
 3. **Review and merge #24.** Every frontend task in Sprint 2 builds on it.
-4. **Nick: write `docs/LIVE_PROTOCOL.md`** while #27 and #28 are in review. Then build the WebSocket PoC on top of them. #28 lists what's missing: moving a session from `LOBBY` to `ACTIVE`, creating `SessionQuestion` rows and opening and closing questions. Those transitions belong in the protocol.
+4. **Nick: write `design-docs/LIVE_PROTOCOL.md`** while #27 and #28 are in review. Then build the WebSocket PoC on top of them. #28 lists what's missing: moving a session from `LOBBY` to `ACTIVE`, creating `SessionQuestion` rows and opening and closing questions. Those transitions belong in the protocol.
 
 ### Sprint 1: walking skeleton (to 10-14)
 
@@ -129,10 +129,10 @@ Owners come from who wrote the related code or claimed it. "Unclaimed" means any
 | Merge #28 session create/join | Anh | Merged after #27; join codes work end to end |
 | Merge #24 React dashboard + login | Anindo | Merged; `npm run lint` and `npm run build` clean |
 | Merge #31 auth tests | Nick | Merged; 39 unit tests pass |
-| Live-session protocol doc | Nick (proposed) | `docs/LIVE_PROTOCOL.md`: session state diagram (`LOBBY → ACTIVE → ENDED`, question open/closed), every WebSocket event with its payload, and rules for reconnect, duplicate answers (already rejected by #27) and host disconnect |
+| Live-session protocol doc | Nick (proposed) | `design-docs/LIVE_PROTOCOL.md`: session state diagram (`LOBBY → ACTIVE → ENDED`, question open/closed), every WebSocket event with its payload, and rules for reconnect, duplicate answers (already rejected by #27) and host disconnect |
 | WebSocket PoC | Nick (proposed) | Demo: host opens a session, two participants connect, host starts a question, both receive it, a reconnecting client gets the current state; a two-client pytest passes |
 | SRS trimmed to MVP | unclaimed | SRS uses Auth0 instead of passwords, User/Admin roles with host/participant as modes, the speed-based scoring rule from #27 with a worked example, and an MVP vs after-MVP list matching §5 |
-| API doc for MVP endpoints | unclaimed | `docs/API.md` lists `/me`, `/quizzes`, sessions and responses with request, response and error shapes (FastAPI `/docs` can be the source) |
+| API doc for MVP endpoints | unclaimed | `design-docs/API.md` lists `/me`, `/quizzes`, sessions and responses with request, response and error shapes (FastAPI `/docs` can be the source) |
 | CI workflow | unclaimed | GitHub Actions runs backend unit tests and frontend lint/build on every PR |
 
 ### Sprint 2: wire the flow (10-15 to 10-28)
@@ -191,4 +191,4 @@ Not on the timeline. We'll pick these up only if the MVP ships early, or next se
 
 - **Dates are proposals.** Adjust them at the next team meeting, then update this file.
 - **Owners are inferred from commits and open PRs**, not assigned. "Nick (proposed)" means Nick plans to take it.
-- `docs/AUTH.md` documents the V3 faculty assignment model: approved faculty are assigned `ADMINISTRATOR` manually, without receiving global access to unrelated classes.
+- `design-docs/AUTH.md` documents the V3 faculty assignment model: approved faculty are assigned `ADMINISTRATOR` manually, without receiving global access to unrelated classes.

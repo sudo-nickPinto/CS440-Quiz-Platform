@@ -8,7 +8,7 @@ Active faculty organizers see everyone. Members see only their own rows,
 and the class-wide numbers (averages, top scores) come back null for them,
 the same as on the dashboard.
 
-Averages use the dashboard's formula (docs/CLASSES.md):
+Averages use the dashboard's formula (design-docs/CLASSES.md):
 - a student's average is the mean of their total points over the completed
   sessions they played; sessions they missed are left out, not counted as 0;
 - the class average is the mean of the student averages, over active

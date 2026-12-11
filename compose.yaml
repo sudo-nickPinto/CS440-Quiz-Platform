@@ -17,7 +17,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-quiz_app}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_CONNECT_TIMEOUT: ${DB_CONNECT_TIMEOUT:-10}
-      # The app's own emails (docs/EMAIL.md). "log" sends nothing.
+      # The app's own emails (design-docs/EMAIL.md). "log" sends nothing.
       EMAIL_BACKEND: ${EMAIL_BACKEND:-log}
       EMAIL_FROM: ${EMAIL_FROM:-QuizBurg <no-reply@quizburg.local>}
       SMTP_HOST: ${SMTP_HOST:-}

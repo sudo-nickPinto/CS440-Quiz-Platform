@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 
-// Server pushes for the signed-in account (docs/LIVE_PROTOCOL.md §11), shared
+// Server pushes for the signed-in account (design-docs/LIVE_PROTOCOL.md §11), shared
 // by every page through NotificationsProvider. Outside a provider (unit
 // tests, the sign-in screens) the hooks below do nothing.
 export const NotificationsContext = createContext(null);

@@ -33,12 +33,12 @@ class Settings(BaseSettings):
     db_connect_timeout: int = 5
 
     # A LOBBY/ACTIVE session whose host socket has been gone this long is
-    # cancelled or ended (docs/LIVE_PROTOCOL.md §5). 0 turns this off.
+    # cancelled or ended (design-docs/LIVE_PROTOCOL.md §5). 0 turns this off.
     live_abandon_after_seconds: int = 900
     live_abandon_check_seconds: int = 60
 
     # The app's own emails (roster invitations, join approvals/rejections).
-    # See app/emails.py and docs/EMAIL.md. "log" only writes them to the log.
+    # See app/emails.py and design-docs/EMAIL.md. "log" only writes them to the log.
     email_backend: str = "log"
     email_from: str = "QuizBurg <no-reply@quizburg.local>"
     smtp_host: str = ""

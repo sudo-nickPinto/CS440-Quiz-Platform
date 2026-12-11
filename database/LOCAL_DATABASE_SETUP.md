@@ -87,7 +87,7 @@ DB_USERNAME=root
 DB_PASSWORD=devpass
 ```
 
-You also need the Auth0 values in that file. See [`docs/AUTH.md`](../docs/AUTH.md) for those.
+You also need the Auth0 values in that file. See [`design-docs/AUTH.md`](../design-docs/AUTH.md) for those.
 
 Now start the backend the way you normally do (see the main README), and open the health check. If you run the backend on port 8001:
 

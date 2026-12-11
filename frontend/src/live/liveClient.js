@@ -1,4 +1,4 @@
-// WebSocket client for one live session (docs/LIVE_PROTOCOL.md).
+// WebSocket client for one live session (design-docs/LIVE_PROTOCOL.md).
 //
 // Handles the parts every screen needs and none should repeat: the auth
 // first message (§2), pings every 25 s, matching ack/error replies to the
