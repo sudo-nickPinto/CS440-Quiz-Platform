@@ -1,5 +1,9 @@
 # Docker and Reclaim deployment
 
+For the complete explanation of HTTPS, WSS, Auth0, CORS, private container
+networking, and security boundaries, see
+[QuizBurg transport and deployment security](SECURE_DEPLOYMENT.md).
+
 The deployment runs two public-application containers:
 
 - `frontend`: builds the React app, serves it with Caddy, terminates HTTPS, and
