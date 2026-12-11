@@ -2,7 +2,7 @@
 # Use a persistent named volume; initialization scripts run only when that
 # volume is first created.
 #
-# Data is encrypted at rest (docs/DEPLOYMENT.md, "Database encryption at
+# Data is encrypted at rest (design-docs/DEPLOYMENT.md, "Database encryption at
 # rest"): tables, redo/undo logs and binary logs are encrypted with a master
 # key kept in the separate mysql-keyring volume. Back that volume up apart
 # from the data; without it the data can't be read, even by you.

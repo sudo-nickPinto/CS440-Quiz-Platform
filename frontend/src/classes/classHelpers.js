@@ -28,7 +28,7 @@ export function pluralNoun(count, noun) {
 }
 
 // Where a class's live session is, for the Live bar on the class page, so
-// members know what they're walking into (docs/CLASS_APPROVAL.md §5).
+// members know what they're walking into (design-docs/CLASS_APPROVAL.md §5).
 export function liveState(session) {
   if (session.is_host) return "You're hosting";
   if (session.left) return "You left";

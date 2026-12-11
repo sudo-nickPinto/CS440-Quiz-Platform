@@ -79,14 +79,14 @@ http://127.0.0.1:8000/health
 
 ## Authentication
 
-Login uses Auth0 email/password (no Google sign-in); new signups verify their email, then can use the app right away. The frontend needs `frontend/.env` (copy `frontend/.env.example`); the backend needs `AUTH0_DOMAIN` and `AUTH0_AUDIENCE` in `backend/.env`. On first login the backend creates the user's row in the `account` table. See [docs/AUTH.md](docs/AUTH.md) for diagrams, local setup with a Docker MySQL, error codes and how to protect a new route.
+Login uses Auth0 email/password (no Google sign-in); new signups verify their email, then can use the app right away. The frontend needs `frontend/.env` (copy `frontend/.env.example`); the backend needs `AUTH0_DOMAIN` and `AUTH0_AUDIENCE` in `backend/.env`. On first login the backend creates the user's row in the `account` table. See [design-docs/AUTH.md](design-docs/AUTH.md) for diagrams, local setup with a Docker MySQL, error codes and how to protect a new route.
 
 Note: `frontend/.env.example` points at the backend on port `8001`, so run `uvicorn app.main:app --reload --port 8001`.
 
 ## API
 
-Every REST route, who may call it and its error codes: [docs/API.md](docs/API.md). The live WebSocket: [docs/LIVE_PROTOCOL.md](docs/LIVE_PROTOCOL.md).
-For optional quiz-title search in a class's completed session history, see the [class reports API](docs/API.md#class-reports).
+Every REST route, who may call it and its error codes: [design-docs/API.md](design-docs/API.md). The live WebSocket: [design-docs/LIVE_PROTOCOL.md](design-docs/LIVE_PROTOCOL.md).
+For optional quiz-title search in a class's completed session history, see the [class reports API](design-docs/API.md#class-reports).
 
 ## V3 Task 4: Quiz submission and approval
 
@@ -142,10 +142,10 @@ Live-session creation checks the current version's approval. Completed-session
 reports and exports use the stored host ID to distinguish Hosted from Absent.
 A participant who scores zero still counts as Played.
 
-See the [API reference](docs/API.md) for the current contract, including edit
+See the [API reference](design-docs/API.md) for the current contract, including edit
 permissions, submission decisions, feedback, and report fields. The
-[Task 4 overview](docs/V3_TASK4_QUIZ_SUBMISSION_APPROVAL.md) and
-[original Task 4 design](docs/V3_TASK4_SUBMISSION_APPROVAL_DRAFT.md) describe
+[Task 4 overview](design-docs/V3_TASK4_QUIZ_SUBMISSION_APPROVAL.md) and
+[original Task 4 design](design-docs/V3_TASK4_SUBMISSION_APPROVAL_DRAFT.md) describe
 the initial approval workflow and schema.
 
 ### 4. Run the full-stack browser checks
@@ -201,7 +201,7 @@ Then create a pull request to merge the feature into `main`.
 - A newer push to the same PR cancels the older run.
 - When a job fails, its test reports and logs are attached to the run under **Artifacts**.
 - Don't rename the jobs. Their names are the required checks in the `main` ruleset (**Settings → Rules → Rulesets**).
-- Deployment stays manual ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) until the Reclaim migration, backups, credentials and rollback steps are settled.
+- Deployment stays manual ([design-docs/DEPLOYMENT.md](design-docs/DEPLOYMENT.md)) until the Reclaim migration, backups, credentials and rollback steps are settled.
 
 To run the MySQL tests locally the way CI does, migrate a database whose name contains `test` and set `TEST_DATABASE_URL` (see `backend/.env.example`). Without it, those tests are skipped.
 
@@ -215,5 +215,5 @@ Local environment variables should be stored in `.env` files, which are ignored 
 
 Production-ready Dockerfiles and Compose configuration are included for the
 React frontend, FastAPI backend, and an optional persistent MySQL container.
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for local verification and Reclaim
+See [design-docs/DEPLOYMENT.md](design-docs/DEPLOYMENT.md) for local verification and Reclaim
 deployment instructions.

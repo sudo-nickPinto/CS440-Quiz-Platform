@@ -1,5 +1,5 @@
 // WebSocket client for the per-account notification socket
-// (docs/LIVE_PROTOCOL.md §11). Events are hints: the page refetches over
+// (design-docs/LIVE_PROTOCOL.md §11). Events are hints: the page refetches over
 // HTTP, so a missing or broken socket only means slower updates. Nothing here
 // throws or shows an error; failures go to console.debug at most.
 // No React here, so it runs the same in the browser and in Node tests.

@@ -9,7 +9,7 @@ Which transport is used comes from EMAIL_BACKEND:
 - ``log`` (the default): nothing leaves the machine; each message is printed
   in the server window. Good for local development.
 - ``smtp``: sends through SMTP_HOST, with STARTTLS unless SMTP_STARTTLS=false
-  (see docs/EMAIL.md).
+  (see design-docs/EMAIL.md).
 - ``memory``: keeps messages in ``EmailService.outbox``, for tests.
 
 Emails are sent after the database change is committed, from a background
