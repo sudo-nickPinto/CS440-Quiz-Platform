@@ -18,9 +18,14 @@
   --orange: #bf4c0c;
   --ink: #222222;
   --gray: #595959;
+  /* Live answer colors, same as frontend/src/styles/theme.css */
+  --answer-0: var(--navy);
+  --answer-1: var(--orange);
+  --answer-2: #c41e3a;
+  --answer-3: #1b6e3a;
 }
 
-@page { size: letter; margin: 0; }
+@page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   background: #8a8178;
@@ -35,8 +40,8 @@ body {
   padding: 0.4in 0;
 }
 .page {
-  width: 8.5in;
-  height: 11in;
+  width: 210mm;
+  height: 297mm;
   overflow: hidden;
   position: relative;
   box-shadow: 0 0.15in 0.5in rgba(0,0,0,.35);
@@ -81,33 +86,52 @@ body {
   .sky {
     background: var(--navy);
     color: var(--paper);
-    padding: 0.45in 0.55in 1.9in;
+    padding: 0.4in 0.55in 2.1in;
     position: relative;
   }
-  .sky .eyebrow { display: flex; justify-content: space-between; font: 700 9pt/1.3 'Space Grotesk', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--sky); }
-  .sky h1 { margin-top: 0.3in; font: 400 64pt/0.9 'Archivo Black', sans-serif; letter-spacing: -.01em; }
+  .sky .eyebrow { display: flex; justify-content: space-between; font: 700 13.5pt/1.3 'Space Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+  .sky .eyebrow span:last-child { text-align: right; }
+  .sky h1 { margin-top: 0.22in; font: 400 66pt/0.9 'Archivo Black', sans-serif; letter-spacing: -.01em; }
   .sky h1 span { color: #ff8a3d; }
-  .sky .tag { margin-top: 0.14in; font: 500 15pt/1.3 'Space Grotesk', sans-serif; max-width: 5in; color: var(--sky-soft); }
+  .sky .tag { margin-top: 0.14in; font: 500 14pt/1.3 'Space Grotesk', sans-serif; white-space: nowrap; color: var(--sky-soft); }
 
   .when {
-    position: absolute; right: 0.55in; top: 1.15in;
+    position: absolute; right: 0.35in; top: 1.15in;
     background: var(--orange); color: var(--paper);
     border: 2px solid var(--paper);
     padding: 0.14in 0.2in; text-align: center; transform: rotate(3deg);
   }
   .when .d { font: 400 30pt/0.95 'Archivo Black', sans-serif; }
+  .when .loc { margin-top: 0.06in; padding-top: 0.05in; border-top: 1.5px solid var(--paper); }
   .when .m { font: 700 10pt/1.2 'Space Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 
   .stage { position: relative; margin: -1.65in 0.95in 0; }
   .stage .main { border: 2px solid var(--ink); box-shadow: 0.08in 0.08in 0 var(--ink); }
   .stage .phone {
-    position: absolute; right: -0.4in; bottom: -0.5in; width: 1.35in;
+    position: absolute; right: -0.4in; bottom: -0.32in; width: 1.35in;
     border: 0.07in solid var(--ink); border-radius: 0.16in; overflow: hidden; background: var(--ink);
     transform: rotate(4deg);
   }
+  /* Student answer pad, built to match the host tiles */
+  .pad { aspect-ratio: 490 / 645; background: var(--paper); padding: 0.05in; display: flex; flex-direction: column; gap: 0.04in; font-family: 'Space Grotesk', sans-serif; }
+  .pad-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .pad-top small { display: block; font: 700 3.6pt 'Space Grotesk', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .pad-top .dots { display: flex; gap: 0.015in; margin: 0.02in 0; }
+  .pad-top .dots i { width: 0.045in; height: 0.045in; border: 0.5px solid var(--ink); }
+  .pad-top .dots i.on { background: var(--orange); }
+  .pad-top p { font-size: 3.2pt; color: var(--gray); }
+  .pad-top .t { width: 0.17in; height: 0.17in; background: var(--orange); color: var(--paper); border: 1px solid var(--ink); box-shadow: 0.015in 0.015in 0 var(--ink); display: grid; place-items: center; font: 400 6pt 'Archivo Black', sans-serif; }
+  .pad-bar { height: 0.03in; border: 0.5px solid var(--ink); background: linear-gradient(90deg, var(--ink) 60%, var(--sand) 60%); }
+  .pad-tiles { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.045in; padding: 0.02in 0.04in; }
+  .pad-tiles div { border: 1px solid var(--ink); box-shadow: 0.02in 0.02in 0 var(--ink); color: #fff; display: grid; place-items: center; font-size: 11pt; line-height: 1; }
+  .pad-tiles .t0 { background: var(--answer-0); } .pad-tiles .t1 { background: var(--answer-1); }
+  .pad-tiles .t2 { background: var(--answer-2); } .pad-tiles .t3 { background: var(--answer-3); }
+  .pad-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.04in; }
+  .pad-stats span { border: 0.5px solid var(--ink); padding: 0.02in 0.03in; font: 700 3pt 'Space Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gray); }
+  .pad-stats span b { display: block; color: var(--ink); font-size: 5pt; letter-spacing: 0; }
 
   /* Rebuilt host "live question" screen (same look as LiveSessionPage), sized like the old screenshot */
-  .host { height: 3.5in; background: var(--sand); padding: 0.1in 0.13in 0.12in; display: flex; flex-direction: column; font-family: 'Space Grotesk', sans-serif; }
+  .host { height: 3.8in; background: var(--sand); padding: 0.1in 0.13in 0.12in; display: flex; flex-direction: column; font-family: 'Space Grotesk', sans-serif; }
   .host-top { display: flex; justify-content: space-between; align-items: center; height: 0.34in; }
   .host-top .qb { font-size: 10pt; transform: rotate(-2deg); box-shadow: 0.03in 0.03in 0 var(--ink); }
   .host-top .who { display: flex; align-items: center; gap: 0.06in; font: 700 7pt 'Space Grotesk', sans-serif; }
@@ -124,45 +148,43 @@ body {
   .host-tiles { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.08in; padding: 0.09in; background: var(--sand); }
   .host-tiles div { border: 2px solid var(--ink); box-shadow: 0.03in 0.03in 0 var(--ink); color: #fff; display: flex; align-items: center; gap: 0.14in; padding: 0 0.18in; font: 700 15pt/1.1 'Space Grotesk', sans-serif; }
   .host-tiles i { font-style: normal; font-size: 17pt; }
-  .host-tiles .t0 { background: var(--navy); } .host-tiles .t1 { background: var(--orange); }
-  .host-tiles .t2 { background: #427e45; } .host-tiles .t3 { background: #8f6b00; }
+  .host-tiles .t0 { background: var(--answer-0); } .host-tiles .t1 { background: var(--answer-1); }
+  .host-tiles .t2 { background: var(--answer-2); } .host-tiles .t3 { background: var(--answer-3); }
   .host-foot { display: flex; justify-content: space-between; align-items: center; padding: 0.07in 0.14in; border-top: 2px solid var(--ink);
     background: repeating-linear-gradient(-45deg, var(--paper) 0 0.05in, var(--sand) 0.05in 0.1in); }
   .host-foot span { background: var(--paper); border: 1px solid var(--ink); padding: 0.03in 0.07in; font: 600 6pt 'Space Grotesk', sans-serif; }
   .host-foot b { background: var(--orange); color: var(--paper); border: 1.5px solid var(--ink); box-shadow: 0.03in 0.03in 0 var(--ink); padding: 0.05in 0.12in; font: 700 7pt 'Space Grotesk', sans-serif; letter-spacing: .04em; }
 
-  .info { margin: 0.7in 0.55in 0; display: grid; grid-template-columns: 3in 1fr; gap: 0.2in; align-items: center; }
-  .info { align-items: stretch; }
-  .details { border-left: 4px solid var(--orange); padding: 0.06in 0 0.06in 0.16in; display: flex; flex-direction: column; justify-content: space-between; }
-  .details div + div { margin-top: 0.1in; }
+  .info { margin: 0.72in 0.55in 0; display: grid; grid-template-columns: 3in 1fr; gap: 0.2in; align-items: center; }
+  .details { border-left: 4px solid var(--orange); padding: 0.06in 0 0.06in 0.16in; display: flex; flex-direction: column; justify-content: flex-start; }
+  .details div + div { margin-top: 0.2in; }
   .details small { display: block; font: 700 8.5pt 'Space Grotesk', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
   .details b { font: 700 14pt/1.25 'Space Grotesk', sans-serif; }
   .info p { font-size: 13pt; line-height: 1.45; }
 
-  .team { margin: auto 0.55in 0.45in; }
+  .team { margin: auto 0.55in 0.54in; }
   .team h3 { font: 400 11pt/1 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
   .team .row { margin-top: 0.12in; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.1in; }
   .team .photo { aspect-ratio: 1; border: 2px solid var(--ink); background: var(--paper); }
   .team .row > div:nth-child(even) .photo { background: var(--apricot); }
   .team .n { margin-top: 0.05in; font: 700 8.5pt/1.2 'Space Grotesk', sans-serif; text-align: center; }
 
-  .foot { background: var(--ink); color: var(--paper); padding: 0.1in 0.55in; display: flex; justify-content: space-between; font: 700 8pt 'Space Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main class="page">
   <section class="sky">
-    <div class="eyebrow"><span>Gettysburg College · Computer Science</span><span>Capstone · CS 440</span></div>
+    <div class="eyebrow"><span>Gettysburg College<br>Computer Science Department</span><span>Capstone<br>CS 440</span></div>
     <h1>QUIZ<span>BURG</span></h1>
-    <p class="tag">A live quiz platform for Gettysburg College classrooms.</p>
-    <div class="when"><div class="m">Tuesday</div><div class="d">DEC 1</div><div class="m">11:30 AM</div></div>
+    <p class="tag">A live quiz platform for Gettysburg&nbsp;College classrooms.</p>
+    <div class="when"><div class="m">Tuesday</div><div class="d">DEC 1</div><div class="m">11:30 AM</div><div class="m loc">SC 300</div></div>
   </section>
 
   <div class="stage">
     <div class="main host" role="img" aria-label="Host screen showing a live question">
       <div class="host-top">
         <span class="qb"><span class="q">QUIZ</span><span class="b">BURG</span></span>
-        <span class="who">Prof Test <i></i></span>
+        <span class="who">Prof QuizBurg <i></i></span>
       </div>
       <div class="host-card">
         <div class="host-bar">Gettysburg History<span>Code 059 396 · Question 2 of 5</span></div>
@@ -180,30 +202,39 @@ body {
         <div class="host-foot"><span>The question closes when time runs out or everyone answers.</span><b>CLOSE QUESTION</b></div>
       </div>
     </div>
-    <div class="phone"><img class="shot" src="flyer-assets/phone-answer.png" alt="Student answer pad"></div>
+    <div class="phone" role="img" aria-label="Student answer pad">
+      <div class="pad">
+        <div class="pad-top">
+          <div><small>Question 2 of 5</small><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><p>The question is on the host's screen.</p></div>
+          <span class="t">8</span>
+        </div>
+        <div class="pad-bar"></div>
+        <div class="pad-tiles"><div class="t0">♠</div><div class="t1">♥</div><div class="t2">♦</div><div class="t3">♣</div></div>
+        <div class="pad-stats"><span>Score<b>—</b></span><span>Rank<b>—</b></span></div>
+      </div>
+    </div>
   </div>
 
   <section class="info">
     <div class="details">
-      <div><small>When</small><b>Tuesday, December 1, 2026<br>11:30 AM – 12:30 PM</b></div>
-      <div><small>Where</small><b>Room TBA</b></div>
+      <div><small>When</small><b>Tuesday, December 1<br>11:30 AM – 12:30 PM</b></div>
+      <div><small>Where</small><b>Science Center 300</b></div>
     </div>
-    <p>Students join from any phone or laptop with a six-digit code, and every answer lands on the host's screen in real time. Instructors build quizzes and question banks, organize them by class, import and export CSV, and review per-question results after every session.</p>
+    <p>Students join from any phone or laptop with a six-digit code, and every answer lands on the host's screen in real time. Quizzes can be co-created by students, while instructors build question banks, organize quizzes by class, import and export CSV, and review <span style="white-space: nowrap">per-question</span> results after every session.</p>
   </section>
 
   <section class="team">
     <h3>Meet the team</h3>
     <div class="row">
-      <div><div class="photo">AN</div><div class="n">Anh Nguyen</div></div>
-      <div><div class="photo">AM</div><div class="n">Anindo Majumder</div></div>
-      <div><div class="photo">NP</div><div class="n">Nicholas Pinto</div></div>
-      <div><div class="photo">PS</div><div class="n">Pronob Sarker</div></div>
-      <div><div class="photo">TS</div><div class="n">Taha Sabir</div></div>
-      <div><div class="photo">UK</div><div class="n">Ulugbek Khairulla</div></div>
+      <div><div class="photo"><img src="flyer-assets/anh.jpg" alt="Anh Nguyen"></div><div class="n">Anh Nguyen</div></div>
+      <div><div class="photo"><img src="flyer-assets/anindo.jpeg" alt="Anindo Majumder"></div><div class="n">Anindo Majumder</div></div>
+      <div><div class="photo"><img src="flyer-assets/nick.jpeg" alt="Nicholas Pinto"></div><div class="n">Nicholas Pinto</div></div>
+      <div><div class="photo"><img src="flyer-assets/pronob.jpg" alt="Pronob Sarker"></div><div class="n">Pronob Sarker</div></div>
+      <div><div class="photo"><img src="flyer-assets/taha.png" alt="Taha Sabir"></div><div class="n">Taha Sabir</div></div>
+      <div><div class="photo"><img src="flyer-assets/ulugbek.jpeg" alt="Ulugbek Khairulla"></div><div class="n">Ulugbek Khairulla</div></div>
     </div>
   </section>
 
-  <footer class="foot"><span>Computer Science Capstone Presentation</span><span>Fall 2026</span></footer>
 </main>
 </body>
 </html>
