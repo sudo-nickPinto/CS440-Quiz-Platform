@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 # Read-only token: nothing here pushes images, deploys, or writes to the repo.
-# Deployment stays manual (docs/DEPLOYMENT.md) until the Reclaim migration,
+# Deployment stays manual (design-docs/DEPLOYMENT.md) until the Reclaim migration,
 # backups, credentials and rollback steps are settled.
 permissions:
   contents: read

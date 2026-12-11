@@ -160,7 +160,7 @@ export function useClassDashboard(classId) {
   return dashboard;
 }
 
-// Pushed events (docs/LIVE_PROTOCOL.md §11) that change what class pages show.
+// Pushed events (design-docs/LIVE_PROTOCOL.md §11) that change what class pages show.
 export const SUBMISSION_EVENTS = ["submission_changed"];
 export const CLASS_EVENTS = ["submission_changed", "session_live"];
 

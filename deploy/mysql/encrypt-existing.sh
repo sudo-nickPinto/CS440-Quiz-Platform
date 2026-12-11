@@ -1,6 +1,6 @@
 #!/bin/sh
 # Encrypts the tables of a QuizBurg database that was created before
-# encryption at rest was turned on (docs/DEPLOYMENT.md). Safe to run again:
+# encryption at rest was turned on (design-docs/DEPLOYMENT.md). Safe to run again:
 # tables that are already encrypted are skipped. Run it once after
 # redeploying with the encrypted MySQL image:
 #

@@ -178,7 +178,7 @@ erDiagram
 
 ## Classes (V2)
 
-Migration `0006` adds classes, following the class proposal in PR #51 (`docs/CLASS_APPROVAL.md`). Nothing uses these tables yet. The class API comes in the next tasks.
+Migration `0006` adds classes, following the class proposal in PR #51 (`design-docs/CLASS_APPROVAL.md`). Nothing uses these tables yet. The class API comes in the next tasks.
 
 ```mermaid
 erDiagram

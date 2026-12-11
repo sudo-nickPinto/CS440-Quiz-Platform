@@ -1,4 +1,4 @@
--- 0006: classes and class memberships (see docs/CLASS_APPROVAL.md, PR #51).
+-- 0006: classes and class memberships (see design-docs/CLASS_APPROVAL.md, PR #51).
 --
 -- A class is a group of people who play quizzes together. Anyone can create one
 -- and becomes its first ORGANIZER. People join with the class code or an invite.

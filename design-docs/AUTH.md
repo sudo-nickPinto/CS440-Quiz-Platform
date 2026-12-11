@@ -221,7 +221,7 @@ Every error has the shape `{"error": {"code": "...", "message": "..."}}`; the fr
 
 **Forgot password.** Auth0's hosted login page has a "Forgot password?" link for the email/password connection and sends the reset email. There is no code for it in this repo.
 
-**Email sender.** Verification and password-reset emails use the same sender (`QuizBurg <gcbquizburg@gmail.com>`) and are customized templates in the Auth0 tenant (subjects "Verify your email for QuizBurg" and "Reset your QuizBurg password"). They are set in Auth0; the verification email's body is also kept in `docs/auth0/` (section 10).
+**Email sender.** Verification and password-reset emails use the same sender (`QuizBurg <gcbquizburg@gmail.com>`) and are customized templates in the Auth0 tenant (subjects "Verify your email for QuizBurg" and "Reset your QuizBurg password"). They are set in Auth0; the verification email's body is also kept in `design-docs/auth0/` (section 10).
 - *If emails stop arriving:* check the Auth0 logs for failed-notification (`fn`) events. The usual cause is a revoked or changed Gmail app password; generate a new one and update the email provider in Auth0.
 - *Rollback:* deleting the custom email provider returns the tenant to Auth0's built-in test sender, which is rate-limited.
 
@@ -233,17 +233,17 @@ Every error has the shape `{"error": {"code": "...", "message": "..."}}`; the fr
 
 The page (`VerifyEmailConfirmPage.jsx`, check in `verifyEmailLink.js`) reads everything after the first `#`, decodes it if it is percent-encoded (what the template sends; a raw link also works), and shows the button only when the link is `https`, on exactly the `VITE_AUTH0_DOMAIN` host with no port or user name, on the path `/u/email-verification`, and has a non-empty `ticket`. Anything else shows "This link doesn't work", so the page can't be used to send people to another site. It looks the same whether or not someone is signed in, and it never redirects by itself.
 
-**The template.** `docs/auth0/verify_email.html` is the body to apply to Auth0's `verify_email` template, and `docs/auth0/verify_email.previous.html` is the body it replaces. Both links become `https://quizburg.us.reclaim.cloud/verify-email#{{ url | url_encode }}` (`url_encode` is one of the filters Auth0 supports in email templates), the visible fallback link shows only the short page address, because scanners also follow URLs written out as text (so the line above it says "click this link instead" rather than asking people to copy and paste it), and one sentence tells the reader to press Confirm my email. Sender, subject, syntax, link lifetime (5 days) and enabled state stay as they are.
+**The template.** `design-docs/auth0/verify_email.html` is the body to apply to Auth0's `verify_email` template, and `design-docs/auth0/verify_email.previous.html` is the body it replaces. Both links become `https://quizburg.us.reclaim.cloud/verify-email#{{ url | url_encode }}` (`url_encode` is one of the filters Auth0 supports in email templates), the visible fallback link shows only the short page address, because scanners also follow URLs written out as text (so the line above it says "click this link instead" rather than asking people to copy and paste it), and one sentence tells the reader to press Confirm my email. Sender, subject, syntax, link lifetime (5 days) and enabled state stay as they are.
 
 Apply it only after the page is deployed, or emails will point at a page that doesn't exist yet. With the Auth0 CLI logged into the tenant (`auth0 login`), from the repo root:
 
 ```bash
 # Apply: changes only the body
-jq -n --rawfile body docs/auth0/verify_email.html '{body: ($body | rtrimstr("\n"))}' \
+jq -n --rawfile body design-docs/auth0/verify_email.html '{body: ($body | rtrimstr("\n"))}' \
   | auth0 api patch "email-templates/verify_email"
 
 # Confirm what is live (no output means it matches)
-auth0 api get "email-templates/verify_email" | jq -r .body | diff - docs/auth0/verify_email.html
+auth0 api get "email-templates/verify_email" | jq -r .body | diff - design-docs/auth0/verify_email.html
 ```
 
 Then sign up once with a Gmail address and once with a gettysburg.edu address. Each account must stay unverified until "Confirm my email" is pressed: the Auth0 logs should show the success-verification (`sv`) event only after the click, from the student's own browser.
@@ -251,7 +251,7 @@ Then sign up once with a Gmail address and once with a gettysburg.edu address. E
 **Rollback.** Re-apply the previous body; the page can stay deployed, since nothing links to it then:
 
 ```bash
-jq -n --rawfile body docs/auth0/verify_email.previous.html '{body: ($body | rtrimstr("\n"))}' \
+jq -n --rawfile body design-docs/auth0/verify_email.previous.html '{body: ($body | rtrimstr("\n"))}' \
   | auth0 api patch "email-templates/verify_email"
 ```
 

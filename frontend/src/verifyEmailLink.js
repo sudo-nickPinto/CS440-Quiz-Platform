@@ -1,5 +1,5 @@
 // Reads the Auth0 email-verification link that the verification email puts
-// in the fragment of /verify-email (see docs/AUTH.md, "Email verification
+// in the fragment of /verify-email (see design-docs/AUTH.md, "Email verification
 // needs a click").
 
 // Auth0's New Universal Login route that marks an email verified. Loading it

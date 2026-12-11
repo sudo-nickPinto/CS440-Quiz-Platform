@@ -1,4 +1,4 @@
-# MySQL with InnoDB encryption at rest (docs/DEPLOYMENT.md, "Database
+# MySQL with InnoDB encryption at rest (design-docs/DEPLOYMENT.md, "Database
 # encryption at rest"). The keyring component holds the master key; it lives
 # in its own volume (/var/lib/mysql-keyring), apart from the data volume.
 FROM mysql:8.0
