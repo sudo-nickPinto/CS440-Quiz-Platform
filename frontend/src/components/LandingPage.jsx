@@ -557,7 +557,7 @@ export default function LandingPage({ authError = "" }) {
             <h2>One account. Join or host.</h2>
 
             <p>
-              Every User can participate in quizzes and host quizzes they
+              Every student can participate in quizzes and host quizzes they
               create. Host and participant describe what you do in a session,
               not separate account roles.
             </p>
@@ -583,8 +583,8 @@ export default function LandingPage({ authError = "" }) {
             </div>
 
             <p className="lp-fine">
-              The account roles are User and Admin. Admins can access all
-              session results and export them.
+              The account roles are Student and Professor. Professors can
+              access all session results and export them.
             </p>
           </div>
         </section>
